@@ -65,7 +65,14 @@ There are no handwritten page entries, priorities, change frequencies, or `lastm
 User-agent: *
 Allow: /
 Sitemap: https://jonathanperis.dev/sitemap-index.xml
+Sitemap: https://jonathanperis.dev/super-mango-editor/sitemap-index.xml
+Sitemap: https://jonathanperis.dev/solar-system-simulator/sitemap.xml
+Sitemap: https://jonathanperis.dev/speedy-bird-lynx/sitemap-index.xml
+Sitemap: https://jonathanperis.dev/blazor-mudblazor-starter/sitemap-index.xml
+Sitemap: https://jonathanperis.dev/cpnucleo/sitemap-index.xml
 ```
+
+Project sites under `/<repo>/` can't publish a root robots.txt of their own, so their sitemaps are listed here.
 
 ## Google Analytics 4
 
