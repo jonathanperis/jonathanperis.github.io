@@ -43,7 +43,7 @@ bun run preview   # preview the built ./out artifact
 For live repository data during local builds:
 
 ```sh
-GITHUB_TOKEN=$(gh auth token) PUBLIC_GA_ID=G-35CN95481D bun run build
+GITHUB_TOKEN=$(gh auth token) PUBLIC_GA_ID=<measurement-id> bun run build
 ```
 
 ---
@@ -149,7 +149,7 @@ jonathanperis.github.io/
 | Variable | Purpose |
 |----------|---------|
 | `GITHUB_TOKEN` | GitHub API auth for GraphQL repo data and REST Pages URL lookup; provided by Actions |
-| `PUBLIC_GA_ID` | GA4 tracking ID consumed by `src/components/Analytics.astro` (`G-35CN95481D` in workflows) |
+| `PUBLIC_GA_ID` | GA4 tracking ID consumed by `src/components/Analytics.astro` (injected from the `PUBLIC_GA_ID` repository secret) |
 
 ---
 

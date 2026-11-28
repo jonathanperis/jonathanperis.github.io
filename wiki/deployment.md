@@ -18,7 +18,7 @@ The workflow has two jobs so that dependency code never runs with deployment per
 4. **Install** — `bun install --frozen-lockfile`
 5. **Build** — `bun run build` with environment variables:
    - `GITHUB_TOKEN` — Fetches public repositories and Pages URLs (auto-provided by GitHub Actions)
-   - `PUBLIC_GA_ID` — Google Analytics measurement ID (`G-35CN95481D`)
+   - `PUBLIC_GA_ID` — Google Analytics measurement ID, from the `PUBLIC_GA_ID` repository secret
 6. **Upload** — Uploads `out/` as the Pages artifact (`actions/upload-pages-artifact@v5`)
 
 **`deploy`** (`needs: build`; only `pages: write` and `id-token: write`; 10 min timeout; runs no repository code):
@@ -64,7 +64,7 @@ Renovate runs through the Mend-hosted app. Its account-level mode must be **Inte
 ## Manual Local Build
 
 ```bash
-GITHUB_TOKEN=$(gh auth token) PUBLIC_GA_ID=G-35CN95481D bun run build
+GITHUB_TOKEN=$(gh auth token) PUBLIC_GA_ID=<measurement-id> bun run build
 ```
 
 Then preview the generated artifact locally:
