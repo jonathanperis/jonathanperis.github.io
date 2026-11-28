@@ -24,7 +24,7 @@ Maintained alongside the [architecture guide](../../wiki/architecture.md) and [d
 
 - GraphQL `user(login: "jonathanperis").pinnedItems(first: 6, types: REPOSITORY)` supplies the Connections board rows and the map's Side Projects line directly, in pin order, so a pin outside the recent-100 list still renders.
 - GraphQL `repositories(first: 100, privacy: PUBLIC, orderBy: { field: UPDATED_AT, direction: DESC }, isFork: false)` supplies the "Later departures" ledger (minus pins). `isPortfolioRepo()` filters `owner.login`, forks, and `EXCLUDE_REPOS` for both lists; there is no pagination.
-- REST `GET /repos/jonathanperis/{repo}/pages` enriches repositories with live GitHub Pages URLs (concurrency 6). A homepage under `https://jonathanperis.github.io/<path>` is the fallback Pages URL; the bare origin is ignored.
+- REST `GET /repos/jonathanperis/{repo}/pages` enriches repositories with live GitHub Pages URLs (concurrency 6). A homepage under `https://jonathanperis.dev/<path>` is the fallback Pages URL; the bare origin is ignored.
 - Every request uses a 10 s `AbortSignal.timeout`; GraphQL `errors` are logged.
 - `FALLBACK` is used when no token exists or the GraphQL fetch fails/is unusable. Individual Pages lookup failures preserve fetched repo data and standard Pages homepage fallbacks.
 - `EXCLUDE_REPOS` removes metadata/profile repositories; pinned repos are excluded from the lower ledger to avoid duplicates.
