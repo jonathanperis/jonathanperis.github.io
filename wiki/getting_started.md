@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) **22.12.0 or later**, as required by Astro and declared in `engines` in [`package.json`](../package.json); [`.node-version`](../.node-version) selects Node 22 for version managers and GitHub Actions
+- [Node.js](https://nodejs.org/) **22.22.0 or later**, as required by Astro and declared in `engines` in [`package.json`](../package.json); [`.node-version`](../.node-version) selects Node 22 for version managers and GitHub Actions
 - [Bun](https://bun.sh/) for dependency installation and scripts; the `packageManager` field in `package.json` pins the version CI uses
 - Optional: [GitHub CLI](https://cli.github.com/) (`gh`) to provide a local `GITHUB_TOKEN` when testing dynamic project fetching
 

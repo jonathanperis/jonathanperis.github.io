@@ -50,7 +50,7 @@ Declared version ranges live in [`package.json`](package.json); [`bun.lock`](bun
 
 ### Prerequisites
 
-- Node.js **22.12.0 or later** (`.node-version` pins the CI major)
+- Node.js **22.22.0 or later** (`.node-version` pins the CI major)
 - Bun (version pinned by `packageManager` in `package.json`)
 - Optional: GitHub CLI (`gh`) for providing a local `GITHUB_TOKEN`
 

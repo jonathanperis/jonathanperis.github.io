@@ -11,7 +11,7 @@ These are repository-hosted Markdown documents in `wiki/`. GitHub Wiki is disabl
 ## Current Implementation Snapshot
 
 - **Framework:** Astro 7 static site built entirely from Astro components; small inlined client scripts (about 3 KB total) handle the status-strip clock, scroll-progress fallback, terminal, and analytics clicks. The metro map SVG is generated at build time.
-- **Toolchain:** Node.js 22.12+ (`.node-version`) and Bun (pinned via `packageManager`) for install, lint, dev, build, and preview.
+- **Toolchain:** Node.js 22.22+ (`.node-version`) and Bun (pinned via `packageManager`) for install, lint, dev, build, and preview.
 - **Source tree:** `src/pages`, `src/components`, `src/layouts`, `src/lib`, and `src/styles`.
 - **Build output:** `out/`, uploaded as a GitHub Pages artifact by `main-release.yml`.
 - **Data source:** `src/lib/data.ts` for profile/resume/terminal data; `src/lib/metro.ts` for the map's lines and stations (roles looked up from `data.ts`); `src/lib/github.ts` for GitHub repository discovery.

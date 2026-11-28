@@ -25,7 +25,7 @@ Standardized repository instructions for agent harnesses working on this Astro 7
 
 ## Build Commands
 
-Use Node.js **22.12.0 or later** (`engines`; `.node-version` pins the CI major) and the Bun version in `packageManager`. If `~/.bun/bin/node` shadows a real Node on `PATH`, `astro build` runs under Bun and fails; put real Node first. [`package.json`](package.json) owns the script definitions; `bun.lock` records resolved dependencies.
+Use Node.js **22.22.0 or later** (`engines`; `.node-version` pins the CI major) and the Bun version in `packageManager`. If `~/.bun/bin/node` shadows a real Node on `PATH`, `astro build` runs under Bun and fails; put real Node first. [`package.json`](package.json) owns the script definitions; `bun.lock` records resolved dependencies.
 
 ```sh
 bun install --frozen-lockfile # install committed dependency versions
