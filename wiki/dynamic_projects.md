@@ -39,7 +39,7 @@ Pinned repositories are removed from the "Later departures" ledger so they are n
 
 ## GitHub Pages Links
 
-`pagesUrl` is the preferred live link and comes from the GitHub Pages REST API. If a repo's homepage is a path under `https://jonathanperis.github.io/` (for example `https://jonathanperis.github.io/<repo>/`), that is used as a fallback Pages URL. The bare origin is this portfolio and is ignored.
+`pagesUrl` is the preferred live link and comes from the GitHub Pages REST API. If a repo's homepage is a path under `https://jonathanperis.dev/` (for example `https://jonathanperis.dev/<repo>/`), that is used as a fallback Pages URL. The bare origin is this portfolio and is ignored.
 
 On the board, each pinned row links **Source**, **Live site** (when `pagesUrl` exists), and **Homepage** (when a non-Pages `homepageUrl` exists). Ledger rows link the repository and, when available, a **Live** Pages link.
 

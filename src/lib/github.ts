@@ -12,19 +12,19 @@ export type GitHubRepo = {
 };
 
 const GITHUB_OWNER = "jonathanperis";
-const PAGES_ORIGIN = `https://${GITHUB_OWNER}.github.io/`;
+const PAGES_ORIGIN = "https://jonathanperis.dev/";
 const EXCLUDE_REPOS = new Set(["jonathanperis.github.io", ".github", "jonathanperis"]);
 const EXCLUDED_NAME = /^rinha/i;
 const REQUEST_TIMEOUT_MS = 10_000;
 const PAGES_LOOKUP_CONCURRENCY = 6;
 
 const FALLBACK: GitHubRepo[] = [
-  { title: "cpnucleo", description: "Hands-on .NET 10 project-management learning lab: compare REST/gRPC and EF Core/Dapper with Astro, PostgreSQL, OpenTelemetry, and executable contract tests.", url: "https://github.com/jonathanperis/cpnucleo", lang: "C#", langColor: "#7355dd", stars: 9, homepageUrl: "https://app-cpnucleo.jonathanperis.tech/", pagesUrl: "https://cpnucleo.jonathanperis.tech/", pinned: true },
-  { title: "super-mango-editor", description: "C11/raylib platformer and visual level editor. Play in the browser via WebAssembly, build TOML worlds, and learn game development with Sandbox School.", url: "https://github.com/jonathanperis/super-mango-editor", lang: "C", langColor: "#555555", stars: 1, homepageUrl: "https://super-mango-editor.jonathanperis.tech/", pagesUrl: "https://super-mango-editor.jonathanperis.tech/", pinned: true },
-  { title: "solar-system-simulator", description: "Physics-first orbital mechanics lab in C11 and raylib: native and WebAssembly simulations, reproducible A/B experiments, and a source-backed small-body atlas.", url: "https://github.com/jonathanperis/solar-system-simulator", lang: "C", langColor: "#555555", stars: 0, homepageUrl: "https://solar-system-simulator.jonathanperis.tech/", pagesUrl: "https://solar-system-simulator.jonathanperis.tech/", pinned: true },
+  { title: "cpnucleo", description: "Hands-on .NET 10 project-management learning lab: compare REST/gRPC and EF Core/Dapper with Astro, PostgreSQL, OpenTelemetry, and executable contract tests.", url: "https://github.com/jonathanperis/cpnucleo", lang: "C#", langColor: "#7355dd", stars: 9, homepageUrl: "https://app-cpnucleo.jonathanperis.dev/", pagesUrl: "https://jonathanperis.dev/cpnucleo/", pinned: true },
+  { title: "super-mango-editor", description: "C11/raylib platformer and visual level editor. Play in the browser via WebAssembly, build TOML worlds, and learn game development with Sandbox School.", url: "https://github.com/jonathanperis/super-mango-editor", lang: "C", langColor: "#555555", stars: 1, homepageUrl: "https://jonathanperis.dev/super-mango-editor/", pagesUrl: "https://jonathanperis.dev/super-mango-editor/", pinned: true },
+  { title: "solar-system-simulator", description: "Physics-first orbital mechanics lab in C11 and raylib: native and WebAssembly simulations, reproducible A/B experiments, and a source-backed small-body atlas.", url: "https://github.com/jonathanperis/solar-system-simulator", lang: "C", langColor: "#555555", stars: 0, homepageUrl: "https://jonathanperis.dev/solar-system-simulator/", pagesUrl: "https://jonathanperis.dev/solar-system-simulator/", pinned: true },
   { title: "jonlib", description: "Jonlib: graphics and math libraries written in Bend 2, targeting raylib 6.0 parity.", url: "https://github.com/jonathanperis/jonlib", lang: "Python", langColor: "#3572A5", stars: 0, pinned: true },
-  { title: "blazor-mudblazor-starter", description: "Local-first .NET 10 learning sandbox for Blazor Server and MudBlazor, with hands-on labs for state, forms, APIs, SQLite, authentication, localization, CSV, and Docker.", url: "https://github.com/jonathanperis/blazor-mudblazor-starter", lang: "C#", langColor: "#7355dd", stars: 2, homepageUrl: "https://blazor-mudblazor-starter.jonathanperis.tech/demo/", pagesUrl: "https://blazor-mudblazor-starter.jonathanperis.tech/", pinned: true },
-  { title: "speedy-bird-lynx", description: "Flappy Bird-inspired arcade game built with ReactLynx and TypeScript. Android host, Lynx web preview, playable Canvas demo, and Astro docs; iOS source scaffold included. Every pipe makes it faster.", url: "https://github.com/jonathanperis/speedy-bird-lynx", lang: "TypeScript", langColor: "#3178c6", stars: 1, homepageUrl: "https://speedy-bird-lynx.jonathanperis.tech/", pagesUrl: "https://speedy-bird-lynx.jonathanperis.tech/", pinned: true },
+  { title: "blazor-mudblazor-starter", description: "Local-first .NET 10 learning sandbox for Blazor Server and MudBlazor, with hands-on labs for state, forms, APIs, SQLite, authentication, localization, CSV, and Docker.", url: "https://github.com/jonathanperis/blazor-mudblazor-starter", lang: "C#", langColor: "#7355dd", stars: 2, homepageUrl: "https://jonathanperis.dev/blazor-mudblazor-starter/demo/", pagesUrl: "https://jonathanperis.dev/blazor-mudblazor-starter/", pinned: true },
+  { title: "speedy-bird-lynx", description: "Flappy Bird-inspired arcade game built with ReactLynx and TypeScript. Android host, Lynx web preview, playable Canvas demo, and Astro docs; iOS source scaffold included. Every pipe makes it faster.", url: "https://github.com/jonathanperis/speedy-bird-lynx", lang: "TypeScript", langColor: "#3178c6", stars: 1, homepageUrl: "https://jonathanperis.dev/speedy-bird-lynx/", pagesUrl: "https://jonathanperis.dev/speedy-bird-lynx/", pinned: true },
   { title: "csharpc", description: "A C# front-end for LLVM: compiles C# source to small, fast native executables via Roslyn + LLVM — like clang, rustc and gollvm. Written in C#.", url: "https://github.com/jonathanperis/csharpc", lang: "C#", langColor: "#7355dd", stars: 1 },
 ];
 
@@ -105,7 +105,8 @@ async function fetchPagesUrl(repoName: string, token: string): Promise<string | 
     }
 
     const pages = (await res.json()) as PagesResponse;
-    return pages.html_url || undefined;
+    // Project sites without their own domain report an http:// URL under the user site's domain; the site enforces HTTPS.
+    return pages.html_url?.replace(/^http:\/\//, "https://") || undefined;
   } catch (err) {
     console.error(`[github] Pages lookup failed for ${repoName}:`, err);
     return undefined;

@@ -100,7 +100,7 @@ Astro previews the already-built `out/` output locally.
 ## Troubleshooting
 
 - **Fallback projects appear:** this is expected without `GITHUB_TOKEN`. With a token, inspect `[github]` build logs; GraphQL HTTP failures, unusable responses, or fetch exceptions also select fallback data.
-- **A live link is missing:** an individual Pages lookup can fail independently of repository discovery. Standard `https://jonathanperis.github.io/<repo>/` homepage URLs remain a fallback; token presence alone does not guarantee Pages API access.
+- **A live link is missing:** an individual Pages lookup can fail independently of repository discovery. Standard `https://jonathanperis.dev/<repo>/` homepage URLs remain a fallback; token presence alone does not guarantee Pages API access.
 - **A repo or pin is absent:** the ledger query has a first-100 limit, pins are limited to six, and owner/fork/metadata filters apply to both. See [Dynamic Projects](dynamic_projects.md).
 - **Preview is stale:** `bun run preview` serves the existing `out/` artifact. Run `bun run build` first.
 - **Build fails with "Expected CommonJS module to have a function wrapper":** Bun's `node` shim (`~/.bun/bin/node`) is first on `PATH`, so `astro build` runs under Bun. Put a real Node.js 22.12+ ahead of it on `PATH` (check with `which node`).
