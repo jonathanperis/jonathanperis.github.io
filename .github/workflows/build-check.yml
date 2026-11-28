@@ -32,4 +32,4 @@ jobs:
       - run: bun run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PUBLIC_GA_ID: G-35CN95481D
+          PUBLIC_GA_ID: ${{ secrets.PUBLIC_GA_ID }}

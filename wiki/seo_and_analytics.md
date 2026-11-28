@@ -79,7 +79,7 @@ Project sites under `/<repo>/` can't publish a root robots.txt of their own, so 
 `src/components/Analytics.astro` loads GA4 conditionally:
 
 - Activates only when `PUBLIC_GA_ID` is set.
-- The production workflow passes `PUBLIC_GA_ID=G-35CN95481D`.
+- The workflows inject `PUBLIC_GA_ID` from the repository secret of the same name.
 - Emits the standard async `https://www.googletagmanager.com/gtag/js?id=...` loader and inline `gtag('config', GA_ID)` initialization.
 - Always includes a delegated `click` listener (inlined script): the closest element with `data-track-event` sends `gtag('event', <data-track-event>, { label: <data-track-label> })`, only when `window.gtag` exists. To track a new link or button, add those two attributes; no per-component handler is needed.
 

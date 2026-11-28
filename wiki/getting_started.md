@@ -58,7 +58,7 @@ Produces a static Astro export in the `out/` directory.
 ### With dynamic projects and analytics
 
 ```bash
-GITHUB_TOKEN=$(gh auth token) PUBLIC_GA_ID=G-35CN95481D bun run build
+GITHUB_TOKEN=$(gh auth token) PUBLIC_GA_ID=<measurement-id> bun run build
 ```
 
 `GITHUB_TOKEN` enables live GitHub GraphQL/REST data. `PUBLIC_GA_ID` controls whether GA4 tags are emitted into the built HTML.
