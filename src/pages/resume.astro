@@ -53,7 +53,8 @@ const skillRows = [
   },
 ];
 
-// Primary roles (2018–Present) shown in full; Earlier Experience (2011–2018) shown in a compact timeline.
+// Primary roles (2018–Present) shown in full; Earlier Engineering & IT Experience (Aug 2011–Sep 2018) shown in a compact timeline.
+// Non-engineering early roles (Jan–Jun 2011, 2008–2010) stay on the portfolio Metro Map rather than the 2-page technical CV.
 const primaryExperiences = EXPERIENCES.slice(0, 6);
 const earlierExperiences = EXPERIENCES.slice(6, 10);
 
@@ -176,7 +177,7 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       ))}
 
       <div class="earlier">
-        <div class="earlier-label">Earlier Experience (2011 — 2018)</div>
+        <div class="earlier-label">Earlier Engineering &amp; IT Experience (Aug 2011 — Sep 2018)</div>
         {earlierExperiences.map((exp) => (
           <div class="earlier-row">
             <div class="earlier-main">

@@ -135,7 +135,7 @@ export const SKILLS = {
   languages: ["C#", "SQL", "TypeScript", "JavaScript"],
   backend: [".NET 8 / .NET Core+", ".NET Framework", "ASP.NET Core", "ASP.NET MVC", "Entity Framework / EF Core", "REST APIs", "WCF", "Blazor", "MAUI"],
   architecture: ["Microservices", "CQRS", "DDD", "Clean & Hexagonal Architecture", "Event-Driven Systems", "SAGA Pattern"],
-  cloud: ["Microsoft Azure", "Azure DevOps", "Docker", "Kubernetes", "CI/CD"],
+  cloud: ["Azure", "Azure DevOps", "Docker", "Kubernetes", "CI/CD"],
   databases: ["SQL Server", "PostgreSQL", "RabbitMQ"],
   frontend: ["Angular", "TypeScript", "Blazor", "React", "Next.js"],
 };
