@@ -1,34 +1,72 @@
 ---
 import RootLayout from '../layouts/RootLayout.astro';
-import { CURRENT_ROLE, PROFILE, SKILLS, SKILL_GROUPS, EDUCATION, EXPERIENCES, EXPLORING_LANGUAGES, YEARS_OF_EXPERIENCE } from '../lib/data';
+import {
+  CURRENT_ROLE,
+  EDUCATION,
+  EXPERIENCES,
+  EXPLORING_LANGUAGES,
+  FEATURED_PROJECTS,
+  LANGUAGES_SPOKEN,
+  PROFILE,
+  RESUME_HIGHLIGHTS,
+  SKILLS,
+  YEARS_OF_EXPERIENCE,
+} from '../lib/data';
 
-const contactLinks = [
+const contactLine1 = [
   { label: PROFILE.email, href: `mailto:${PROFILE.email}` },
-  { label: PROFILE.location },
-  { label: PROFILE.github, href: `https://${PROFILE.github}` },
-  { label: PROFILE.linkedin, href: `https://www.${PROFILE.linkedin}/` },
+  { label: `${PROFILE.location} (Remote)` },
 ];
 
-/** Resume labels for each skill group, in reading order. */
-const SKILL_LABELS: Record<(typeof SKILL_GROUPS)[number]['key'], string> = {
-  languages: 'Programming',
-  backend: 'Backend',
-  architecture: 'Architecture',
-  cloud: 'Cloud & DevOps',
-  databases: 'Databases',
-  frontend: 'Frontend',
-};
-const skillRows = (Object.keys(SKILL_LABELS) as Array<keyof typeof SKILL_LABELS>).map((key) => ({
-  label: SKILL_LABELS[key],
-  values: SKILLS[key].join(', '),
-}));
-const programmingRow = skillRows.findIndex((row) => row.label === 'Programming');
-skillRows.splice(programmingRow + 1, 0, {
-  label: 'Exploring',
-  values: EXPLORING_LANGUAGES.join(', '),
-});
+const contactLine2 = [
+  { label: PROFILE.website, href: `https://${PROFILE.website}/` },
+  { label: PROFILE.linkedin, href: `https://www.${PROFILE.linkedin}/` },
+  { label: PROFILE.github, href: `https://${PROFILE.github}` },
+];
 
-// The years-of-experience phrase is emphasized in the summary, wherever data.ts puts it.
+const skillRows = [
+  {
+    label: 'Languages',
+    value: `C# (primary, ${YEARS_OF_EXPERIENCE} yrs), SQL, TypeScript, JavaScript`,
+    extraLabel: 'Systems & personal projects:',
+    extraValue: EXPLORING_LANGUAGES.join(', '),
+  },
+  {
+    label: 'Backend & .NET',
+    value: SKILLS.backend.join(', '),
+  },
+  {
+    label: 'Architecture',
+    value: SKILLS.architecture.join(', '),
+  },
+  {
+    label: 'Cloud & DevOps',
+    value: 'Microsoft Azure (App Service, Functions, Service Bus, Key Vault, Entra ID), Azure DevOps, Docker, Kubernetes, CI/CD',
+  },
+  {
+    label: 'Data & Messaging',
+    value: 'SQL Server (schema design, query & index optimization), PostgreSQL, RabbitMQ',
+  },
+  {
+    label: 'Frontend & AI Tools',
+    value: 'Angular, TypeScript, Blazor · Claude Code, OpenAI Codex, GitHub Copilot (agentic refactoring, test & review harnesses)',
+  },
+];
+
+// Primary roles (2018–Present) shown in full; Earlier Experience (2011–2018) shown in a compact timeline.
+const primaryExperiences = EXPERIENCES.slice(0, 6);
+const earlierExperiences = EXPERIENCES.slice(6, 10);
+
+const earlierOrgLabel = (company: string) => {
+  if (company === 'UnitedHealth Group') return 'UnitedHealth Group (5A Attiva / Amil)';
+  if (company === 'Leroy Merlin') return 'Leroy Merlin (via SONDA)';
+  return company;
+};
+
+const earlierDesc = (description: string) =>
+  description.replace(/\s*\(5A Attiva \/ Amil\)\.$/, '.').replace(/\s*\(via SONDA\)\.$/, '.');
+
+// Highlight the years-of-experience phrase in the summary.
 const yearsPhrase = `${YEARS_OF_EXPERIENCE} years of experience`;
 const [summaryBefore, summaryAfter] = PROFILE.summary.includes(yearsPhrase)
   ? PROFILE.summary.split(yearsPhrase)
@@ -48,16 +86,43 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
   <div class="toolbar">
     <div>
       <a href="/">&larr; Back to portfolio</a>
-      <button type="button" data-print data-track-event="cta_click" data-track-label="resume_print">Print / Save as PDF</button>
+      <div class="toolbar-actions">
+        <a
+          class="toolbar-pdf"
+          href="/cv_jonathan_peris.pdf"
+          download="Jonathan-Peris-Resume.pdf"
+          data-track-event="cta_click"
+          data-track-label="resume_download_pdf"
+        >
+          Download PDF
+        </a>
+        <button type="button" data-print data-track-event="cta_click" data-track-label="resume_print">
+          Print / Save as PDF
+        </button>
+      </div>
     </div>
   </div>
 
   <main class="sheet">
     <header>
       <h1>{PROFILE.name}</h1>
-      <p class="role">{PROFILE.headline}</p>
+      <p class="role">
+        Software Engineer<span class="sep">·</span>.NET · C# · Azure<span class="sep">·</span>Backend Architecture (CQRS, DDD, Microservices)<span class="sep">·</span>Fintech
+      </p>
       <p class="contact">
-        {contactLinks.map(({ label, href }) => (href ? <a href={href}>{label}</a> : <span>{label}</span>))}
+        {contactLine1.map(({ label, href }, i) => (
+          <>
+            {i > 0 && <span class="csep">·</span>}
+            {href ? <a href={href}>{label}</a> : <span>{label}</span>}
+          </>
+        ))}
+        <br />
+        {contactLine2.map(({ label, href }, i) => (
+          <>
+            {i > 0 && <span class="csep">·</span>}
+            <a href={href}>{label}</a>
+          </>
+        ))}
       </p>
       <span class="accent" aria-hidden="true"></span>
     </header>
@@ -67,42 +132,101 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       <p class="summary">
         {summaryBefore}{summaryAfter !== undefined && <><strong>{yearsPhrase}</strong>{summaryAfter}</>}
       </p>
+      <div class="highlights">
+        {RESUME_HIGHLIGHTS.map((item) => (
+          <div class="hl-item">
+            <strong>{item.title}</strong>
+            <span>{item.detail}</span>
+          </div>
+        ))}
+      </div>
     </section>
 
     <section aria-labelledby="skills-h">
       <h2 id="skills-h">Technical Skills</h2>
       <dl class="skills">
-        {skillRows.map((row) => <><dt>{row.label}</dt><dd>{row.values}</dd></>)}
+        {skillRows.map((row) => (
+          <>
+            <dt>{row.label}</dt>
+            <dd>
+              {row.value}
+              {row.extraLabel && (
+                <> · <em>{row.extraLabel}</em> {row.extraValue}</>
+              )}
+            </dd>
+          </>
+        ))}
       </dl>
     </section>
 
     <section aria-labelledby="experience-h">
       <h2 id="experience-h">Experience</h2>
-      {EXPERIENCES.map((exp) => (
+      {primaryExperiences.map((exp) => (
         <article class="entry">
           <div class="entry-head">
             <h3>{exp.title}<span class="org"><span class="sep">·</span>{exp.company}</span></h3>
             <span class="date">{exp.period}</span>
           </div>
           <p class="meta">{exp.location} · {exp.employment}</p>
-          <ul>
+          <ul class="bullets">
             {bullets(exp.description).map((sentence) => <li>{sentence}</li>)}
           </ul>
-          <p class="stack"><strong>Stack:</strong> {exp.tags.join(', ')}</p>
+          <p class="stack"><strong>Stack</strong> {exp.tags.join(' · ')}</p>
         </article>
+      ))}
+
+      <div class="earlier">
+        <div class="earlier-label">Earlier Experience (2011 — 2018)</div>
+        {earlierExperiences.map((exp) => (
+          <div class="earlier-row">
+            <div class="earlier-main">
+              <strong>{exp.title}</strong>{' '}
+              <span class="org">· {earlierOrgLabel(exp.company)}</span>
+              {exp.employment === 'Internship' && <> <em>(Internship)</em></>}
+              {' — '}
+              {earlierDesc(exp.description)}
+              {exp.employment !== 'Internship' && (
+                <> <span class="earlier-stack">[{exp.tags.join(' · ')}]</span></>
+              )}
+            </div>
+            <span class="date">{exp.period}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="projects-h">
+      <h2 id="projects-h">Selected Open Source &amp; Systems Projects</h2>
+      {FEATURED_PROJECTS.map((project) => (
+        <div class="proj">
+          <div class="proj-head">
+            <div>
+              <span class="proj-title">{project.name}</span>
+              <span class="proj-tag">{project.stack}</span>
+            </div>
+            <a class="proj-link" href={project.href}>{project.displayUrl} ↗</a>
+          </div>
+          <p class="proj-desc">{project.description}</p>
+        </div>
       ))}
     </section>
 
     <section aria-labelledby="education-h">
-      <h2 id="education-h">Education</h2>
-      <article class="entry">
-        <div class="entry-head">
-          <h3>{EDUCATION.degree} — {EDUCATION.field}</h3>
-          <span class="date">{EDUCATION.period}</span>
+      <h2 id="education-h">Education &amp; Languages</h2>
+      <div class="edu-grid">
+        <div>
+          <div class="edu-title">{EDUCATION.degree} — {EDUCATION.field}</div>
+          <p class="meta">{EDUCATION.institution} · {EDUCATION.period}</p>
+          <p class="proj-desc edu-desc">{EDUCATION.description}</p>
         </div>
-        <p class="meta">{EDUCATION.institution}</p>
-        <p class="body">{EDUCATION.description}</p>
-      </article>
+        <div>
+          <ul class="lang-list">
+            {LANGUAGES_SPOKEN.map((lang) => (
+              <li><strong>{lang.name}:</strong> {lang.detail}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -123,6 +247,7 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       max-width: 210mm;
       margin: 0 auto;
       padding: 12px 0;
@@ -134,6 +259,25 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
     }
     .toolbar a:hover {
       border-color: #fff;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toolbar a.toolbar-pdf {
+      padding: 7px 14px 5px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .toolbar a.toolbar-pdf:hover {
+      background: #fff;
+      border-color: #fff;
+      color: var(--color-ink);
     }
     .toolbar button {
       padding: 8px 16px 6px;
@@ -149,68 +293,81 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       background: #fff;
       color: var(--color-ink);
     }
+
     .sheet {
       max-width: 210mm;
       margin: 32px auto 64px;
-      padding: 16mm 17mm;
+      padding: 14mm 16mm;
       border: 1px solid var(--color-hair);
       background: #fff;
       color: #2a2a28;
-      font-size: 10.5pt;
-      line-height: 1.5;
+      font-size: 9.8pt;
+      line-height: 1.44;
     }
 
     /* ── Header ── */
+    header {
+      margin-bottom: 10px;
+    }
     h1 {
+      margin: 0;
       color: var(--color-ink);
-      font-size: 27pt;
+      font-size: 24pt;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       line-height: 1.05;
     }
     .role {
-      margin-top: 4px;
+      margin: 4px 0 6px;
       color: var(--color-line-1);
-      font-size: 12pt;
+      font-size: 10.6pt;
       font-weight: 600;
       line-height: 1.3;
     }
     /* Overpass sets "·" off-centre; the mono face centres it. */
     .sep {
-      margin: 0 0.3em;
+      margin: 0 0.35em;
       font-family: var(--font-mono);
       font-weight: 400;
+      color: #b8b5ad;
     }
     .contact {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2px 18px;
-      margin-top: 10px;
+      margin: 0;
       color: var(--color-grey);
       font-family: var(--font-mono);
-      font-size: 8.5pt;
+      font-size: 8.2pt;
+      line-height: 1.55;
+    }
+    .contact a {
+      color: var(--color-ink);
+      border-bottom: 0.6px solid #d1cfc7;
     }
     .contact a:hover {
       color: var(--color-line-1);
+      border-color: var(--color-line-1);
+    }
+    .csep {
+      margin: 0 6px;
+      color: #c2bfb6;
     }
     .accent {
       display: block;
-      width: 44px;
-      height: 3px;
-      margin-top: 14px;
+      width: 40px;
+      height: 2.5px;
+      margin-top: 10px;
       background: var(--color-line-1);
     }
 
-    /* ── Section heads: red caps followed by a hairline ── */
+    /* ── Section heads: crimson caps followed by a hairline ── */
     h2 {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin: 20px 0 8px;
+      gap: 10px;
+      margin: 14px 0 6px;
       color: var(--color-line-1);
-      font-size: 8.5pt;
+      font-size: 8.2pt;
       font-weight: 800;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       break-after: avoid;
     }
@@ -221,100 +378,252 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       background: var(--color-hair);
     }
 
+    /* ── Summary + Executive Highlights Strip ── */
     .summary strong {
       color: var(--color-ink);
       font-weight: 700;
     }
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 9px;
+      padding: 8px 11px;
+      background: #f8f7f4;
+      border: 1px solid var(--color-hair);
+      border-left: 2.5px solid var(--color-line-1);
+      break-inside: avoid;
+    }
+    .hl-item strong {
+      display: block;
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: var(--color-ink);
+      margin-bottom: 1px;
+    }
+    .hl-item span {
+      display: block;
+      font-size: 8pt;
+      color: var(--color-grey);
+      line-height: 1.34;
+    }
 
+    /* ── Technical Skills ── */
     .skills {
       display: grid;
-      grid-template-columns: 44mm 1fr;
-      gap: 3px 12px;
+      grid-template-columns: 34mm 1fr;
+      gap: 3px 10px;
+      font-size: 9.2pt;
     }
     .skills dt {
       color: var(--color-ink);
       font-weight: 700;
     }
+    .skills dd {
+      margin: 0;
+    }
 
-    /* ── Entries ── */
+    /* ── Experience Entries ── */
     .entry {
-      margin-top: 12px;
+      margin-top: 9px;
+      break-inside: avoid;
+    }
+    .entry:first-of-type {
+      margin-top: 4px;
     }
     .entry-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       break-after: avoid;
     }
     h3 {
+      margin: 0;
       color: var(--color-ink);
-      font-size: 11pt;
+      font-size: 10.2pt;
       font-weight: 800;
     }
     .org {
       color: var(--color-line-1);
       font-weight: 500;
     }
+    .org .sep {
+      color: var(--color-line-1);
+    }
     .date {
       flex: none;
       color: var(--color-grey);
       font-family: var(--font-mono);
-      font-size: 8.5pt;
+      font-size: 8pt;
       white-space: nowrap;
     }
     .meta {
-      color: #8a8a85;
+      margin: 1px 0 3px;
+      color: #7c7c76;
       font-family: var(--font-mono);
-      font-size: 8pt;
+      font-size: 7.8pt;
       break-after: avoid;
     }
-    ul {
-      margin-top: 4px;
+    ul.bullets {
+      margin: 3px 0 4px;
+      padding: 0;
       list-style: none;
     }
-    li {
+    ul.bullets li {
       position: relative;
-      padding-left: 16px;
+      padding-left: 13px;
+      margin: 2px 0;
       break-inside: avoid;
     }
-    li + li {
-      margin-top: 2px;
-    }
-    li::before {
+    ul.bullets li::before {
       content: "";
       position: absolute;
-      top: calc(0.75em - 2.5px); /* centre of the first line */
-      left: 3px;
-      width: 5px;
-      height: 5px;
+      top: 0.58em;
+      left: 2px;
+      width: 4px;
+      height: 4px;
       border-radius: 50%;
       background: var(--color-line-1);
     }
     .stack {
-      margin-top: 5px;
+      margin-top: 2px;
       color: var(--color-grey);
       font-family: var(--font-mono);
-      font-size: 8pt;
+      font-size: 7.4pt;
       break-before: avoid;
     }
     .stack strong {
       color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: 8pt;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    /* ── Earlier Experience (Compact Timeline) ── */
+    .earlier {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--color-hair);
+      break-inside: avoid;
+    }
+    .earlier-label {
+      font-family: var(--font-mono);
+      font-size: 7.6pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-grey);
+      margin-bottom: 4px;
+    }
+    .earlier-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2px 12px;
+      margin-bottom: 5px;
+    }
+    .earlier-row:last-child {
+      margin-bottom: 0;
+    }
+    .earlier-main {
+      font-size: 9pt;
+      line-height: 1.38;
+    }
+    .earlier-main strong {
+      color: var(--color-ink);
       font-weight: 700;
     }
-    .body {
+    .earlier-main .org {
+      color: var(--color-line-1);
+      font-weight: 500;
+    }
+    .earlier-stack {
+      font-family: var(--font-mono);
+      font-size: 7.5pt;
+      color: #7c7c76;
+    }
+
+    /* ── Selected Projects ── */
+    .proj {
+      margin-top: 7px;
+      break-inside: avoid;
+    }
+    .proj:first-of-type {
       margin-top: 4px;
+    }
+    .proj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .proj-title {
+      font-size: 9.6pt;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+    .proj-tag {
+      font-family: var(--font-mono);
+      font-size: 7.5pt;
+      color: var(--color-grey);
+      margin-left: 6px;
+    }
+    .proj-link {
+      font-family: var(--font-mono);
+      font-size: 7.6pt;
+      color: var(--color-line-1);
+      white-space: nowrap;
+      border-bottom: 0.6px solid rgba(185, 28, 28, 0.35);
+    }
+    .proj-desc {
+      margin-top: 1.5px;
+      font-size: 9pt;
+      line-height: 1.38;
+    }
+
+    /* ── Education & Languages ── */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      margin-top: 4px;
+      break-inside: avoid;
+    }
+    .edu-title {
+      font-size: 9.6pt;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+    .edu-desc {
+      margin-top: 2px;
+    }
+    .lang-list {
+      margin: 1px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 9pt;
+    }
+    .lang-list li {
+      margin: 2px 0;
+    }
+    .lang-list strong {
+      color: var(--color-ink);
     }
 
     /* screen only: an A4 print area is also narrower than 760px */
     @media screen and (max-width: 760px) {
       .toolbar > div {
+        flex-wrap: wrap;
         padding: 12px 18px;
       }
       .sheet {
         margin: 0;
-        padding: 28px 18px;
+        padding: 24px 16px;
         border: 0;
+      }
+      .highlights {
+        grid-template-columns: 1fr;
       }
       .skills {
         grid-template-columns: 1fr;
@@ -323,16 +632,33 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       .skills dd {
         margin-bottom: 6px;
       }
-      .entry-head {
+      .entry-head,
+      .proj-head {
         flex-direction: column;
-        gap: 0;
+        gap: 2px;
+      }
+      .earlier-row,
+      .edu-grid {
+        grid-template-columns: 1fr;
       }
     }
 
-    /* ── Print: the sheet becomes the A4 page, in full color ── */
+    /* ── Print: exact two-page A4 executive resume ── */
     @page {
       size: A4;
-      margin: 14mm 17mm;
+      margin: 10.5mm 14.5mm 12mm 14.5mm;
+      @bottom-left {
+        content: "Jonathan Peris  ·  jonathanperis.dev";
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+        font-size: 7.1pt;
+        color: #8a8a83;
+      }
+      @bottom-right {
+        content: counter(page) " / " counter(pages);
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+        font-size: 7.1pt;
+        color: #8a8a83;
+      }
     }
     @media print {
       :global(html),
@@ -349,11 +675,134 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
         margin: 0;
         padding: 0;
         border: 0;
-        font-size: 9.6pt;
-        line-height: 1.45;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 9pt;
+        line-height: 1.38;
+      }
+      h1 {
+        font-size: 22pt;
+      }
+      .role {
+        margin: 3px 0 6px;
+        font-size: 10.3pt;
+      }
+      .contact {
+        font-size: 7.9pt;
+      }
+      .accent {
+        width: 38px;
+        margin-top: 9px;
+      }
+      h2 {
+        margin: 11px 0 5.5px;
+        font-size: 7.9pt;
+      }
+      .summary {
+        font-size: 9.1pt;
+        line-height: 1.44;
+      }
+      .highlights {
+        margin-top: 8px;
+        padding: 7px 10px;
+        gap: 10px;
+      }
+      .hl-item strong {
+        font-size: 8.5pt;
+      }
+      .hl-item span {
+        font-size: 7.8pt;
+        line-height: 1.32;
+      }
+      .skills {
+        grid-template-columns: 114px 1fr;
+        row-gap: 2.5px;
+        font-size: 8.75pt;
       }
       .entry {
-        margin-top: 10px;
+        margin-top: 7.5px;
+      }
+      .entry:first-of-type {
+        margin-top: 3px;
+      }
+      h3 {
+        font-size: 9.6pt;
+      }
+      .date {
+        font-size: 7.6pt;
+      }
+      .meta {
+        margin: 0.5px 0 2.5px;
+        font-size: 7.45pt;
+      }
+      ul.bullets {
+        margin: 2px 0 3px;
+      }
+      ul.bullets li {
+        padding-left: 11px;
+        margin: 1.5px 0;
+      }
+      ul.bullets li::before {
+        top: 0.55em;
+        width: 3.8px;
+        height: 3.8px;
+      }
+      .stack {
+        margin-top: 2px;
+        font-size: 7.05pt;
+      }
+      .stack strong {
+        font-size: 7.6pt;
+      }
+      .earlier {
+        margin-top: 8px;
+        padding-top: 5.5px;
+      }
+      .earlier-label {
+        font-size: 7.4pt;
+        margin-bottom: 4px;
+      }
+      .earlier-row {
+        gap: 2px 10px;
+        margin-bottom: 4.5px;
+      }
+      .earlier-main {
+        font-size: 8.55pt;
+        line-height: 1.33;
+      }
+      .earlier-stack {
+        font-size: 7.15pt;
+      }
+      .proj {
+        margin-top: 5.5px;
+      }
+      .proj:first-of-type {
+        margin-top: 3px;
+      }
+      .proj-title {
+        font-size: 9pt;
+      }
+      .proj-tag {
+        font-size: 7.25pt;
+      }
+      .proj-link {
+        font-size: 7.35pt;
+      }
+      .proj-desc {
+        margin-top: 1px;
+        font-size: 8.55pt;
+        line-height: 1.34;
+      }
+      .edu-grid {
+        margin-top: 4px;
+      }
+      .edu-title {
+        font-size: 9pt;
+      }
+      .lang-list {
+        font-size: 8.6pt;
+      }
+      .lang-list li {
+        margin: 1px 0;
       }
     }
   </style>
