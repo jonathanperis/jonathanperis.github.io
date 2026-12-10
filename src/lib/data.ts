@@ -9,7 +9,7 @@ export type Experience = {
   tags: string[];
 };
 
-export const YEARS_OF_EXPERIENCE = "12+";
+export const YEARS_OF_EXPERIENCE = "7+";
 
 const ADDRESS = {
   locality: "Itanhaém",
@@ -31,7 +31,7 @@ export const PROFILE = {
   linkedin: "linkedin.com/in/jonathan-peris",
   website: "jonathanperis.dev",
   summary:
-    `Software Engineer with ${YEARS_OF_EXPERIENCE} years of experience specializing in .NET and Fintech solutions. I architect and deliver high-impact, enterprise-grade software — from General Ledger and Hedge Accounting modules managing billions in notional value to educational platforms serving thousands of students. My expertise is centered on the modern .NET ecosystem (.NET Core+, ASP.NET Core, Entity Framework, MAUI) and on CQRS, DDD, Microservices, Clean Architecture, Hexagonal Architecture, and Cloud-Native principles. Strong DevOps background with Azure, Azure DevOps, Docker, and CI/CD. Actively exploring Rust, Go, and Python for high-performance and concurrent systems.`,
+    `Senior Software Engineer with ${YEARS_OF_EXPERIENCE} years of experience designing, building, and modernizing mission-critical backend and full-stack systems in C# / .NET and Microsoft Azure. Proven record in US fintech and enterprise platforms where correctness matters — currently building General Ledger, Hedge Accounting, and Fiscal Calendar modules at Derivative Path, and previously maintaining Brazil–US international wire-transfer microservices at XP Inc. Deep expertise in CQRS, DDD, Microservices, Clean/Hexagonal Architecture, SQL Server performance tuning, and daily AI-assisted engineering workflows (Claude Code, OpenAI Codex, GitHub Copilot) backed by strict automated verification.`,
 };
 
 export const AVAILABILITY = {
@@ -41,6 +41,77 @@ export const AVAILABILITY = {
 
 /** Spoken languages as BCP 47 codes (Portuguese native, English for daily work with US teams). */
 export const SPOKEN_LANGUAGES = ["pt-BR", "en"];
+
+export const LANGUAGES_SPOKEN = [
+  { name: "Portuguese", detail: "Native" },
+  { name: "English", detail: "Advanced (C1) — daily remote work with US teams" },
+];
+
+export const RESUME_HIGHLIGHTS = [
+  {
+    title: `${YEARS_OF_EXPERIENCE} Years · .NET & Azure`,
+    detail: `C#, .NET 8 / Core / Framework, ASP.NET Core, SQL Server (${YEARS_OF_EXPERIENCE} yrs), CQRS & Microservices`,
+  },
+  {
+    title: "US Fintech & High Reliability",
+    detail: "General Ledger & Hedge Accounting (Derivative Path); cross-border wire SAGA flows (XP Inc.)",
+  },
+  {
+    title: "Remote US Teams · C1 English",
+    detail: "Daily remote delivery with US companies since 2021; AI-native testing & refactoring workflows",
+  },
+];
+
+export type FeaturedProject = {
+  name: string;
+  stack: string;
+  href: string;
+  displayUrl: string;
+  description: string;
+};
+
+export const FEATURED_PROJECTS: FeaturedProject[] = [
+  {
+    name: "Solar System Simulator",
+    stack: "C11 · raylib · WebAssembly",
+    href: "https://jonathanperis.dev/solar-system-simulator/",
+    displayUrl: "jonathanperis.dev/solar-system-simulator",
+    description:
+      "Physics-first orbital mechanics laboratory with Velocity-Verlet and 4th-order Yoshida-4 symplectic integrators, 478 celestial bodies across 24 interactive scenes/lessons, and a raylib-free headless CLI with SI-unit CSV diagnostics.",
+  },
+  {
+    name: "Itaverso",
+    stack: "Rust · Bevy (WASM/WebGPU) · Axum · FlatBuffers · Cloudflare R2",
+    href: "https://jonathanperis.dev/itaverso/",
+    displayUrl: "jonathanperis.dev/itaverso",
+    description:
+      "Live illustrated isometric map of Itanhaém (2,332 stitched & photo-audited tiles on R2) paired with an Axum/Tokio binary WebSocket server streaming live aircraft, ships (AIS), weather, satellite cloud shadows, and tides.",
+  },
+  {
+    name: "csharpc",
+    stack: "C# · Roslyn · LLVM 18 · Native AOT",
+    href: "https://jonathanperis.dev/csharpc/",
+    displayUrl: "jonathanperis.dev/csharpc",
+    description:
+      "C# front-end for LLVM lowering Roslyn’s CFG to LLVM IR with a custom GC runtime, C# corelib, and DWARF debug info; passes 100% of a 195-program conformance corpus against dotnet run, with binaries 8–120× smaller than NativeAOT.",
+  },
+  {
+    name: "cpnucleo",
+    stack: ".NET 10 · REST & gRPC · EF Core · Dapper · OIDC · OpenTelemetry",
+    href: "https://jonathanperis.dev/cpnucleo/",
+    displayUrl: "jonathanperis.dev/cpnucleo",
+    description:
+      "Full-stack .NET 10 architecture lab comparing FastEndpoints REST & gRPC, EF Core & Dapper on PostgreSQL, an OIDC PKCE identity provider (JWKS, Argon2id, token rotation), Astro/TypeScript UI, SSE updates, and OpenTelemetry.",
+  },
+  {
+    name: "super-mango-editor",
+    stack: "C11 · raylib · Emscripten/WebAssembly · TOML",
+    href: "https://jonathanperis.dev/super-mango-editor/",
+    displayUrl: "jonathanperis.dev/super-mango-editor",
+    description:
+      "C11/raylib side-scrolling platformer and visual TOML level editor compiled to native desktop and browser WebAssembly, featuring a freeze/step/replay debug inspector, 8-lab learning track, and headless automated test, benchmark, and level-validation harness.",
+  },
+];
 
 export const ENGINEERING_PRINCIPLES = [
   {
@@ -57,16 +128,16 @@ export const ENGINEERING_PRINCIPLES = [
   },
 ];
 
-/** Languages in active study. They are not part of the core C# / .NET stack. */
-export const EXPLORING_LANGUAGES = ["Rust", "Go", "Python"];
+/** Systems & personal-project languages outside the primary C# / .NET stack. */
+export const EXPLORING_LANGUAGES = ["C11", "Rust", "Go", "Python"];
 
 export const SKILLS = {
-  languages: ["C#", "TypeScript", "JavaScript"],
-  backend: [".NET Core+", "ASP.NET Core", "Entity Framework", "MAUI", "Blazor"],
-  architecture: ["CQRS", "DDD", "Microservices", "Hexagonal", "Clean Architecture", "SAGA Pattern"],
-  cloud: ["Azure", "Azure DevOps", "Docker", "Kubernetes", "CI/CD"],
-  databases: ["SQL Server", "PostgreSQL"],
-  frontend: ["Blazor", "React", "Next.js", "Angular"],
+  languages: ["C#", "SQL", "TypeScript", "JavaScript"],
+  backend: [".NET 8 / .NET Core+", ".NET Framework", "ASP.NET Core", "ASP.NET MVC", "Entity Framework / EF Core", "REST APIs", "WCF", "Blazor", "MAUI"],
+  architecture: ["Microservices", "CQRS", "DDD", "Clean & Hexagonal Architecture", "Event-Driven Systems", "SAGA Pattern"],
+  cloud: ["Microsoft Azure", "Azure DevOps", "Docker", "Kubernetes", "CI/CD"],
+  databases: ["SQL Server", "PostgreSQL", "RabbitMQ"],
+  frontend: ["Angular", "TypeScript", "Blazor", "React", "Next.js"],
 };
 
 export const SKILL_GROUPS: Array<{ key: keyof typeof SKILLS; label: string }> = [
@@ -84,7 +155,7 @@ export const EDUCATION = {
   institution: "UNIESP — União das Instituições Educacionais do Estado de São Paulo",
   period: "2011 — 2013",
   description:
-    "Foundational degree providing comprehensive knowledge in system analysis, software design, and development methodologies.",
+    "Foundational degree in system analysis, software design, and development methodologies.",
 };
 
 export const EXPERIENCES: Experience[] = [
@@ -95,8 +166,8 @@ export const EXPERIENCES: Experience[] = [
     location: "New York, US · Remote",
     employment: "Full-time",
     description:
-      "On the CAAR team, developing the General Ledger, Hedge Accounting, and Fiscal Calendar modules for the DerivativeEDGE platform, which manage billions in notional value.",
-    tags: ["C#", ".NET 8", "SQL Server", "CQRS", "Azure DevOps", "Clean Architecture"],
+      "Backend and full-stack engineer on the CAAR team developing the General Ledger, Hedge Accounting, and Fiscal Calendar modules for DerivativeEDGE, a US financial platform managing billions in notional value. Deliver auditable double-entry financial reporting, period-close, and hedge accounting workflows on .NET 8, CQRS, Clean Architecture, SQL Server, and Angular. Partner daily with US product, accounting, and engineering stakeholders via Azure DevOps CI/CD, code reviews, and AI-assisted testing and refactoring pipelines.",
+    tags: ["C#", ".NET 8", "ASP.NET Core", "SQL Server", "Entity Framework", "CQRS", "Clean Architecture", "Angular", "TypeScript", "Azure DevOps"],
   },
   {
     period: "Feb 2023 — Jul 2023",
@@ -105,18 +176,18 @@ export const EXPERIENCES: Experience[] = [
     location: "São Bernardo do Campo, SP · Remote",
     employment: "Full-time",
     description:
-      "Technical lead for the platform and architecture migration of SGP Eletrônica, the ECU mapping and parameterization software for Mercedes-Benz trucks and buses.",
-    tags: ["C#", "ASP.NET Core", "Blazor", "Entity Framework", "Azure", "SQL Server"],
+      "Technical lead for the platform and architecture modernization of SGP Eletrônica, mission-critical software used to map and parameterize Electronic Control Units (ECUs) for Mercedes-Benz trucks and buses. Executed incremental migration to ASP.NET Core, Blazor, and Microsoft Azure while preserving reliability for automotive diagnostics teams.",
+    tags: ["C#", "ASP.NET Core", "Blazor", "Entity Framework", "Microsoft Azure", "SQL Server"],
   },
   {
     period: "Jun 2021 — Feb 2023",
     title: "Software Engineer",
     company: "KnowFully Learning Group",
-    location: "Radnor Township, PA, US · Remote",
+    location: "Radnor, PA, US · Remote",
     employment: "Full-time",
     description:
-      "Full-cycle development of the ExamReview platform across backend, infrastructure, and mobile. Built the CMS feeding the LMS for thousands of students, and the Admin platform, on Azure with microservices, CQRS, and full test coverage.",
-    tags: ["C#", "Azure", "Microservices", "CQRS", "Xamarin", "Azure DevOps"],
+      "Owned full-cycle delivery across backend services, Azure cloud infrastructure, and mobile for the ExamReview education platform. Engineered the CMS delivering study content to thousands of students via LMS and built the Admin platform for role-based access control and organizational hierarchies using Azure microservices, CQRS, and automated test coverage.",
+    tags: ["C#", ".NET Core", "Microsoft Azure", "Microservices", "CQRS", "Xamarin", "SQL Server", "Azure DevOps"],
   },
   {
     period: "Jan 2021 — Jun 2021",
@@ -125,8 +196,8 @@ export const EXPERIENCES: Experience[] = [
     location: "Miami, FL, US · Remote",
     employment: "Full-time",
     description:
-      "International wire transfers between Brazil and the US, monitoring, and Azure infrastructure with .NET Core microservices using SAGA and message queues.",
-    tags: ["Azure", ".NET Core", "Docker", "SAGA Pattern", "RabbitMQ", "CI/CD"],
+      "Maintained .NET Core microservices, Azure infrastructure, and monitoring powering Brazil–US international wire transfers in XP Inc.’s international accounts group. Leveraged SAGA patterns, RabbitMQ message queues, and Docker CI/CD pipelines to guarantee transactional consistency and safe recovery across cross-border fund transfers.",
+    tags: ["C#", ".NET Core", "Microsoft Azure", "Docker", "SAGA Pattern", "RabbitMQ", "CI/CD"],
   },
   {
     period: "Dec 2019 — Jan 2021",
@@ -135,8 +206,8 @@ export const EXPERIENCES: Experience[] = [
     location: "São Bernardo do Campo, SP",
     employment: "Full-time",
     description:
-      "Led T-Atendo (helpdesk for Mercedes-Benz factory workers), Multi Manager (resource booking), and T-Entrego (corporate gift distribution) with .NET Core, Azure, and microservices, in Agile/Scrum. Technical lead of the team, guiding and mentoring the developers who reported to him.",
-    tags: ["C#", ".NET Core", "Azure", "Microservices", "REST API", "Scrum"],
+      "Technical lead guiding and mentoring developers in Agile/Scrum across internal Mercedes-Benz applications built on .NET Core, Microsoft Azure, and microservices. Engineered T-Atendo (helpdesk for Mercedes-Benz factory workers), Multi Manager (on-site asset and resource booking), and T-Entrego (corporate distribution platform).",
+    tags: ["C#", ".NET Core", "Microsoft Azure", "Microservices", "REST APIs", "SQL Server", "Scrum"],
   },
   {
     period: "Sep 2018 — Dec 2019",
@@ -145,8 +216,8 @@ export const EXPERIENCES: Experience[] = [
     location: "São Bernardo do Campo, SP",
     employment: "Full-time",
     description:
-      "Mileage control systems for Mercedes-Benz trucks, and institutional and intranet applications.",
-    tags: ["C#", ".NET Framework", "SQL Server", "Azure DevOps", "JavaScript", "MVC"],
+      "Built specialized enterprise applications supporting Mercedes-Benz factory operations and corporate functions. Developed mileage control systems for Mercedes-Benz commercial trucks and maintained institutional and intranet platforms for internal communication and workflows.",
+    tags: ["C#", ".NET Framework", "ASP.NET MVC", "SQL Server", "JavaScript", "Azure DevOps"],
   },
   {
     period: "May 2017 — Sep 2018",
@@ -155,8 +226,8 @@ export const EXPERIENCES: Experience[] = [
     location: "São Paulo area",
     employment: "Full-time",
     description:
-      "Hospital internal control applications and proofs of concept. 5A Attiva maintains Amil clinical systems.",
-    tags: ["C#", "ASP.NET MVC", "SQL Server", "Entity Framework", "Healthcare"],
+      "Hospital internal control apps and clinical system PoCs across Brazil (5A Attiva / Amil).",
+    tags: ["C#", "ASP.NET MVC", "EF", "SQL Server"],
   },
   {
     period: "Oct 2015 — May 2017",
@@ -165,7 +236,7 @@ export const EXPERIENCES: Experience[] = [
     location: "São Paulo area",
     employment: "Full-time",
     description:
-      "Second version of the label generation system for all stores, and the business operations management system, via SONDA.",
+      "Built v2 storewide label generation for all Brazil stores and expanded operations management apps (via SONDA).",
     tags: ["C#", "ASP.NET MVC", "Angular", "Web API", "SQL Server"],
   },
   {
@@ -175,8 +246,8 @@ export const EXPERIENCES: Experience[] = [
     location: "São Paulo area",
     employment: "Full-time",
     description:
-      "Insurance sales applications for Zurich, Assurant, Mapfre, and Cardiff, and SIGEP WEB (Correios) integration.",
-    tags: ["C#", "ASP.NET Web Forms", "WCF", "SQL Server", "API Integration"],
+      "Insurance sales platforms (Zurich, Assurant, Mapfre, Cardiff) and Correios SIGEP WEB integration.",
+    tags: ["C#", "Web Forms", "WCF", "SQL Server"],
   },
   {
     period: "Aug 2011 — Apr 2013",
@@ -185,7 +256,7 @@ export const EXPERIENCES: Experience[] = [
     location: "Diadema",
     employment: "Internship",
     description:
-      "Active Directory, virtual machines, LDAP, and backup contingency, plus process system development.",
+      "Active Directory, Windows Server, LDAP, VMware virtualization, backups, and internal process-system support.",
     tags: ["Active Directory", "Windows Server", "LDAP", "VMware", "Networking"],
   },
   {

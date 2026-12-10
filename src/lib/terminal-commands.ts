@@ -26,7 +26,7 @@ export function buildCommandTable(): CommandTable {
     pwd: ["/home/jonathan/portfolio"],
     ls: ["availability.txt  architecture/  experience.log  projects/  resume.pdf"],
     "cat availability.txt": [AVAILABILITY.full],
-    about: ["", `  ${PROFILE.name}`, `  ${PROFILE.headline}`, `  ${YEARS_OF_EXPERIENCE} years · C# and .NET`, "  Exploring Rust, Go, and Python", `  Remote from ${PROFILE.address.country}`, ""],
+    about: ["", `  ${PROFILE.name}`, `  ${PROFILE.headline}`, `  ${YEARS_OF_EXPERIENCE} years · C# and .NET`, `  Systems & personal projects: ${EXPLORING_LANGUAGES.join(", ")}`, `  Remote from ${PROFILE.address.country}`, ""],
     stack: [
       "",
       ...SKILL_GROUPS.flatMap(({ key, label }) => {

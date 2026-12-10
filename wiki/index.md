@@ -1,6 +1,6 @@
 # jonathanperis.github.io Documentation
 
-Personal developer portfolio for **Jonathan Peris** — Software Engineer with 12+ years of experience in .NET, Azure, backend architecture, and reliable delivery.
+Personal developer portfolio for **Jonathan Peris** — Software Engineer with 7+ years of experience in .NET, Azure, backend architecture, and reliable delivery.
 
 **Live site:** [jonathanperis.dev](https://jonathanperis.dev)
 

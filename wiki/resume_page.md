@@ -8,20 +8,21 @@ The `/resume/` route renders a **print-optimized resume** from shared portfolio 
 
 ## How It Works
 
-- `src/pages/resume.astro` imports `PROFILE`, `SKILLS`, `SKILL_GROUPS` (for its key type), `EDUCATION`, `EXPERIENCES`, and `YEARS_OF_EXPERIENCE` from `src/lib/data.ts`.
+- `src/pages/resume.astro` imports `PROFILE`, `SKILLS`, `EXPLORING_LANGUAGES`, `RESUME_HIGHLIGHTS`, `FEATURED_PROJECTS`, `LANGUAGES_SPOKEN`, `EDUCATION`, `EXPERIENCES`, and `YEARS_OF_EXPERIENCE` from `src/lib/data.ts`.
 - The page is wrapped in `RootLayout` with resume-specific title, description, and canonical path (`/resume/`). Canonical, Open Graph, and English alternate URLs all identify this route.
-- It renders header, summary, technical skills, all experience entries, and education inside a `<main>` sheet. Email, GitHub, and LinkedIn in the header contact row are real links (`mailto:`/`https://`); location is plain text.
-- The "Print / Save as PDF" button (`data-print`) is wired by a small Astro-processed page script, inlined in the HTML (no inline `onclick`), that calls `window.print()`, so the browser print dialog can save as PDF. It also carries `data-track-event="cta_click"` / `data-track-label="resume_print"` for GA4.
+- It renders header, summary + 3-column executive highlights strip, technical skills, primary experience entries (`2018 — Present`) + compact Earlier Experience (`2011 — 2018`), Selected Open Source & Systems Projects, and Education & Languages inside a `<main>` sheet. Email, website, LinkedIn, and GitHub in the header contact row are real links (`mailto:`/`https://`); location is plain text.
+- The screen toolbar provides both a direct **Download PDF** link (`/cv_jonathan_peris.pdf`, `cta_click` / `resume_download_pdf`) and a **Print / Save as PDF** button (`data-print`, `cta_click` / `resume_print`) wired by an Astro-processed page script that calls `window.print()`.
 
 ## Sections
 
 | Section | Data Source |
 |---|---|
-| Header | `PROFILE.name`; red title line `PROFILE.headline` (the LinkedIn headline); mono contact row with `PROFILE.email`, `PROFILE.location`, `PROFILE.github`, `PROFILE.linkedin`; short red accent bar |
-| Summary | `PROFILE.summary`, with the `${YEARS_OF_EXPERIENCE} years of experience` phrase set in bold when present |
-| Technical Skills | Label/value table from `SKILLS`, plus an Exploring row from `EXPLORING_LANGUAGES` (Rust, Go, Python). Labels come from `SKILL_LABELS` in the page (Programming, Backend, Architecture, Cloud & DevOps, Databases, Frontend) |
-| Experience | `EXPERIENCES[]`: "Title · Company" (company in red), mono period on the right, mono location and `employment`, one red-dot bullet per sentence of `description` (split on ". " before a capital, so ".NET" never splits), and a mono "Stack:" line from `tags` |
-| Education | `EDUCATION`: "Degree — Field", mono period, mono institution, description |
+| Header | `PROFILE.name`; red title line; mono contact rows with `PROFILE.email`, `PROFILE.location`, `PROFILE.website`, `PROFILE.linkedin`, `PROFILE.github`; short red accent bar |
+| Summary & Highlights | `PROFILE.summary` (with `${YEARS_OF_EXPERIENCE} years of experience` in bold) + 3-column `RESUME_HIGHLIGHTS` executive strip |
+| Technical Skills | Label/value grid from `SKILLS` and `EXPLORING_LANGUAGES` (C11, Rust, Go, Python), plus Azure, SQL Server, and AI-assisted tooling details |
+| Experience | Primary roles (`EXPERIENCES.slice(0, 6)`) with red-dot bullets and mono `Stack` line, followed by a compact `Earlier Experience (2011 — 2018)` timeline (`EXPERIENCES.slice(6, 10)`) |
+| Selected Projects | `FEATURED_PROJECTS[]`: Solar System Simulator, Itaverso, csharpc, cpnucleo, and super-mango-editor with live `jonathanperis.dev` links |
+| Education & Languages | `EDUCATION` alongside `LANGUAGES_SPOKEN` (Portuguese native, English C1) |
 
 ## Print Styling
 
