@@ -41,13 +41,16 @@ Pinned repositories are removed from the "Later departures" ledger so they are n
 
 `pagesUrl` is the preferred live link and comes from the GitHub Pages REST API. If a repo's homepage is a path under `https://jonathanperis.dev/` (for example `https://jonathanperis.dev/<repo>/`), that is used as a fallback Pages URL. The bare origin is this portfolio and is ignored.
 
-On the board, each pinned row links **Source**, **Live site** (when `pagesUrl` exists), and **Homepage** (when a non-Pages `homepageUrl` exists). Ledger rows link the repository and, when available, a **Live** Pages link.
+On the board, each pinned row links a solid emerald **Live site ↗** ticket badge (when `pagesUrl` exists), **Source**, and **Homepage** (when a non-Pages `homepageUrl` exists), each with a contextual `aria-label` naming the repository. Ledger rows link the repository and, when available, a solid emerald **Live** badge (also with a contextual `aria-label`).
 
 ## Rendering and Anchors
 
-- Board rows have `id="repo-<name>"` and show a two-digit platform number, name with a line 5 roundel, description, language with its GitHub color, links, and stars. The repository-name link reports a `project_click` event labeled with the repository name.
-- Map stops on the Side Projects line link to the matching `#repo-<name>` row, which flashes via `:target`.
-- Below 900px the board table collapses into stacked rows.
+- The Connections departures board is framed on `--color-sign` with a 3px Line 5 emerald top rail (`--color-line-5`).
+- Board rows have `id="repo-<name>"` and show a recessed two-digit mono platform badge (`.plat-badge`), destination link with a Line 5 roundel, description, language dot (with subtle inset rim), board links, and right-aligned tabular star counts (`★ N`, or a muted `—` with `aria-label="0 stars"` when zero).
+- The repository-name link reports `project_click` labeled with `${project.title}`, while board `Live site ↗` and ledger `Live` links report `project_click` labeled with `${project.title}:live`.
+- "Later departures" ledger rows show repository link, description, language dot, star count (when > 0), `YYYY-MM` `updatedAt` timestamp, and the emerald `Live` badge.
+- Map stops on Line 5 (Side Projects) render as emerald-ringed circles (`r = 5.5`, with `r = 18` transparent hit targets and SVG `.focus-halo` rings) linking to `#repo-<name>`, which shows a persistent 4px yellow left bar (`--color-line-6`) plus an olive arrival flash via `:target`.
+- Below 900px the board table collapses into stacked grid rows while preserving `:target` left-bar framing.
 
 ## Fallback
 

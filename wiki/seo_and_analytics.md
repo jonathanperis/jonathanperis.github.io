@@ -34,9 +34,10 @@ Configured in `src/layouts/RootLayout.astro`:
 | Keywords | Name, role, .NET, C#, ASP.NET Core, Azure, Azure DevOps, Fintech, Backend Architecture, Microservices, CQRS, DDD, Clean Architecture, Blazor, Remote |
 | Author / robots | `author` is the profile name; `robots` is `index, follow, max-image-preview:large`, or `noindex, follow` for the 404 page |
 | Open Graph type | `profile`, with `profile:first_name`, `profile:last_name` and `profile:username` |
-| Open Graph image | `/share-card.jpg` resolved against the configured site, `image/jpeg`, `1200x630` (the real file size, about 60 KB). It is a landscape card in the site's transit-sign style: station-sign black, the five line roundels, the name and role, the illustrated portrait, and the paper status strip with the domain and availability. |
+| Open Graph image | `/share-card.png` resolved against the configured site, `image/png`, `1200x630` (lossless PNG, ~65 KB). Replaces the former JPEG park-portrait card with a vector Career Metro Map schematic on station-sign black (`#161616`): 2px white top rule, the five line roundels (ink `4`), name, role and `#ffd94d` stack line, five colored lines converging into a `7+ YRS` interchange capsule with `ITANHAÉM` and `DERIVATIVE PATH` on Line 1, a Line 1 divider, and the paper status strip with `#007e5e` square marker, domain, and availability. `/profile-image-sharing.jpeg` (1024x1024) stays referenced exclusively as `Person.image` in JSON-LD. |
 | Image alt | Describes the card's text (name, role, stack, focus, domain) on both `og:image:alt` and `twitter:image:alt` |
 | Twitter card | `summary_large_image` with the same card; `twitter:site` and `twitter:creator` use the X handle from `SOCIALS` |
+| Icons | `<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">` (571 B SVG with exact Overpass 800 `JP` `<path>` outlines, zero `<text>`), `<link rel="icon" href="/icon-192.png" sizes="192x192">`, and `<link rel="apple-touch-icon" href="/apple-touch-icon.png">` (180x180) |
 | Identity links | One `<link rel="me">` per entry in `SOCIALS` |
 | Theme color | `#161616` (the sign black) |
 | Sitemap link | `<link rel="sitemap" href="/sitemap-index.xml">` |
@@ -46,7 +47,7 @@ Pages can override `title`, `description` and `canonical`, and set `page` (`home
 
 ## 404 page and llms.txt
 
-- [`src/pages/404.astro`](../src/pages/404.astro) builds `404.html`, which GitHub Pages serves for unknown paths. It is `noindex`, has no canonical or alternates, and links to the two real routes. `@astrojs/sitemap` leaves it out of the sitemap.
+- [`src/pages/404.astro`](../src/pages/404.astro) builds `404.html`, which GitHub Pages serves for unknown paths. Styled as a zero-JS São Paulo Metrô "Station Not Found / End of Line" recovery page (compact sign bar, yellow warning advisory strip, `404` + Line 1 roundel, build-time SVG Line 1 → dashed spur → T-bumper diagram, and "Available transfers" card linking to `/`, `/resume/`, `/cv_jonathan_peris.pdf`, and `/#info`). It sets `noindex` (`robots: noindex, follow`) and `page="none"`, emits no JSON-LD, canonical, or alternate links, and `@astrojs/sitemap` leaves it out of the sitemap.
 - [`src/pages/llms.txt.ts`](../src/pages/llms.txt.ts) generates `/llms.txt`, a plain-text summary (headline, summary, current role, pages, experience, skills, profiles, contact) for language-model crawlers. It reads the same `src/lib/data.ts` exports as the pages and the JSON-LD, so there is nothing to keep in sync by hand.
 
 ## Sitemap
@@ -88,14 +89,17 @@ Project sites under `/<repo>/` can't publish a root robots.txt of their own, so 
 | Event | Parameters | Trigger |
 |---|---|---|
 | `cta_click` | `{ label: 'nav_resume' }` | Header "Resume" link (`SiteSign.astro`) |
-| `cta_click` | `{ label: 'info_resume' }` | Customer Information "Resume" link (`CustomerInfo.astro`) |
-| `cta_click` | `{ label: 'info_pdf' }` | Customer Information "PDF" link to `/cv_jonathan_peris.pdf` (`CustomerInfo.astro`) |
-| `cta_click` | `{ label: 'info_email' }` | Customer Information email row (`CustomerInfo.astro`) |
-| `cta_click` | `{ label: 'resume_print' }` | "Print / Save as PDF" button on `/resume/` |
-| `social_click` | `{ label: social.label }` | Customer Information social rows (`CustomerInfo.astro`), e.g. `GitHub`, `LinkedIn` |
-| `project_click` | `{ label: repo name }` | Repository name link on the Connections board (`Connections.astro`) |
+| `cta_click` | `{ label: 'status_contact' }` | Status strip "Contact →" link (`StatusStrip.astro`) |
+| `cta_click` | `{ label: 'info_resume' }` | Customer Information "View Resume" button (`CustomerInfo.astro`) |
+| `cta_click` | `{ label: 'info_pdf' }` | Customer Information "Download PDF" button to `/cv_jonathan_peris.pdf` (`CustomerInfo.astro`) |
+| `cta_click` | `{ label: 'info_email' }` | Customer Information Email primary channel row (`CustomerInfo.astro`) |
+| `cta_click` | `{ label: 'resume_download_pdf' }` | "Download PDF" link in the `/resume/` toolbar (`resume.astro`) |
+| `cta_click` | `{ label: 'resume_print' }` | "Print / Save as PDF" button in the `/resume/` toolbar (`resume.astro`) |
+| `social_click` | `{ label: social.label }` | Customer Information primary (LinkedIn, GitHub) and Elsewhere social links (`CustomerInfo.astro`) |
+| `project_click` | `{ label: project.title }` | Repository name link on the Connections board (`Connections.astro`) |
+| `project_click` | `{ label: `${project.title}:live` }` | Live site badge on the Connections board (`Live site ↗`) and "Later departures" ledger (`Live`) (`Connections.astro`) |
 
-The former `hero_resume` and `hero_linkedin` labels were retired with the previous hero. Board Source/Live/Homepage links, "Later departures" links, map station and line-filter interactions, shell activation, section navigation, and scroll depth have no custom events. Variant parameters and persistence are proposals in [PRODUCT](../PRODUCT.md) and [DESIGN](../DESIGN.md). GA4 automatic/enhanced measurement depends on external property settings and is not established by this source inventory.
+The former `hero_resume` and `hero_linkedin` labels were retired with the previous hero. Board Source/Homepage links, "Later departures" repository links, map station and line-filter interactions, shell activation, section navigation, and scroll depth have no custom events. Variant parameters and persistence are proposals in [PRODUCT](../PRODUCT.md) and [DESIGN](../DESIGN.md). GA4 automatic/enhanced measurement depends on external property settings and is not established by this source inventory.
 
 ## Web App Manifest
 
@@ -106,6 +110,6 @@ The former `hero_resume` and `hero_linkedin` labels were retired with the previo
 - `description`: portfolio and resume of a Software Engineer building .NET, C# and Azure backends for fintech
 - `start_url`: `/`; `display`: `standalone`
 - Theme color: `#161616`; background color: `#fbfaf6` (the paper color)
-- Icons: `favicon.svg` (`any`), `icon-192.png` and `icon-512.png` (`purpose: any`), `icon-maskable-192.png` and `icon-maskable-512.png` (`purpose: maskable`), and `apple-touch-icon.png` (180x180), all a red "JP" roundel on black. The maskable pair is the same artwork scaled to 90% of the canvas, so the roundel stays inside the 40%-radius safe zone.
+- Icons: `favicon.svg` (`sizes: any`, exact Overpass 800 `JP` `<path>` outlines with zero `<text>`), `icon-192.png` and `icon-512.png` (`purpose: any`), `icon-maskable-192.png` and `icon-maskable-512.png` (`purpose: maskable`), and `apple-touch-icon.png` (180x180), all re-rendered as lossless PNGs from the red Line 1 `JP` roundel on `#161616`. The maskable pair scales the artwork to 90% of the canvas so the roundel stays inside the 40%-radius safe zone.
 
 The layout links this manifest and the icons. No service worker or offline implementation is present. Browser installability and offline operation have not been validated by the manifest's presence alone.

@@ -53,22 +53,22 @@ GITHUB_TOKEN=$(gh auth token) PUBLIC_GA_ID=<measurement-id> bun run build
 ```text
 Astro pages/layouts
 ├── src/pages/index.astro        # Build-time fetchRepos(), composes sign, status strip, sections, footer, terminal
-├── src/pages/resume.astro       # Print-optimized resume route (light paper/ink theme)
-├── src/pages/404.astro          # noindex "Page not found" page (served as 404.html by GitHub Pages)
+├── src/pages/resume.astro       # Print-optimized A4 resume route with harmonized screen framing
+├── src/pages/404.astro          # noindex SP Metrô "Station Not Found / End of Line" page (served as 404.html)
 ├── src/pages/llms.txt.ts        # Plain-text site summary for LLM crawlers, generated from src/lib/data.ts
-└── src/layouts/RootLayout.astro # HTML shell, metadata, self-hosted fonts, JSON-LD, analytics
+└── src/layouts/RootLayout.astro # HTML shell, skip link, metadata, self-hosted fonts, JSON-LD, analytics
 
 Sections (src/components/sections/), in page order
 └── MetroMap · StationIndex · Connections · LineGuide · ServiceNotes · CustomerInfo (.astro)
 
 Astro components (src/components/)
-├── SiteSign.astro       # Station-sign header: name, line roundels (map filter labels), nav
-├── StatusStrip.astro    # "Good service" strip, availability, live Itanhaém clock
-├── RouteBullet.astro    # Colored line roundel
-├── SectionHead.astro    # Black section sign with roundel/symbol
-├── ScrollProgress.astro # CSS scroll-driven bar, JS fallback
-├── Terminal.astro       # Native <dialog> "Control room" terminal + Konami listener
-├── SiteFooter.astro     # Diagram note, Konami hint, copyright
+├── SiteSign.astro       # Station-sign header: fluid h1, line roundels (map filter + All × reset), nav
+├── StatusStrip.astro    # "Good service" strip, availability, Contact → link, live Itanhaém clock
+├── RouteBullet.astro    # Colored line roundel (≥13px floor)
+├── SectionHead.astro    # Black section sign with 6px line accent bar and roundel/symbol
+├── ScrollProgress.astro # 3px CSS scroll-driven bar (active-line coupled), JS fallback
+├── Terminal.astro       # Native <dialog> CCO "Control room" terminal + keyboard-only Konami listener
+├── SiteFooter.astro     # Diagram note, keyboard-only <kbd> Konami hint, nav, copyright
 ├── Analytics.astro      # Conditional GA4 loader + delegated data-track-event clicks
 └── JsonLd.astro         # Schema.org Person JSON-LD
 
@@ -88,15 +88,15 @@ Data layer
 - **Static export** — `astro.config.ts` uses Astro's default static output, `outDir: 'out'`, and `trailingSlash: 'always'`. GitHub Pages deploys `/` and `/resume/` from the generated artifact.
 - **Hosting boundary** — Keep build-time data fetching and static hosting; SSR adapters and server-side route caches are not part of this implementation.
 - **Astro-native UI** — No UI framework integration. Render markup in `.astro` components and add behavior with small `<script>` blocks (about 3 KB inlined in total: clock, terminal, analytics, scroll-progress fallback); keep client JS small and never make content visibility depend on it.
-- **Career Metro Map** — `src/lib/metro.ts` maps the career onto transit lines (1 Career, 2 .NET, 3 Azure, 4 Architecture, 5 Side Projects on the map; 6 Languages, 7 Data, 8 Frontend only in the Line Guide). `STATIONS` hold hand-placed coordinates and look up roles from `EXPERIENCES` with `role(company, periodStart)`, which throws at build time if a role is missing; the two 2018–2021 T-Systems roles share one station. `MetroMap.astro` draws the SVG at build time with `metro-geometry.ts`.
-- **CSS-only interactivity** — The map legend is a radio group (`#line-all`, `#line-1`…`#line-5`); `:has()` rules in `globals.css` dim `[data-lines]` elements in the map and Station Index that the chosen line does not serve. SiteSign roundels are `<label for="line-N">`. Map stations link to `#stn-<id>` rows and repo stops to `#repo-<name>` rows, which flash via `:target`. The train (CSS motion path) and "You are here" pulse respect `prefers-reduced-motion`.
+- **Career Metro Map** — `src/lib/metro.ts` maps the career onto transit lines (1 Career, 2 .NET, 3 Azure, 4 Architecture, 5 Side Projects on the map; 6 Languages, 7 Data, 8 Frontend only in the Line Guide). `STATIONS` hold hand-placed coordinates and look up roles from `EXPERIENCES` with `role(company, periodStart)`, which throws at build time if a role is missing; the two 2018–2021 T-Systems roles share one station. `MetroMap.astro` draws the SVG at build time with `metro-geometry.ts` (4-tier nodes, 18px line spacing, `<fieldset class="legend">` placed before `.scroller`), and `StationIndex.astro` mirrors the 4-line bundle (`4, 3, 1, 2`) with continuous pass-through bars and a pure-CSS active-filter ribbon.
+- **CSS-only interactivity** — The map legend is a radio group (`#line-all`, `#line-1`…`#line-5`); `:has()` rules in `globals.css` dim `[data-lines]` elements in the map and Station Index (including row children/bars so pass-through Line 4 stays vivid across T-Systems 2023), reveal the Station Index filter ribbon and SiteSign `All ×` reset pill, ring the active SiteSign roundel, and couple `.scroll-bar` to the active line color. Fine-pointer hover previews lines while "All lines" is selected. Map stations link to `#stn-<id>` rows and repo stops to `#repo-<name>` rows with persistent `:target` framing + arrival flashes. The train (`data-lines="1"`, CSS motion path) and concentric "You are here" pulse (static dashed ring under reduced motion) respect `prefers-reduced-motion`.
 - **Build-time GitHub data** — `src/pages/index.astro` calls `fetchRepos()` during `bun run build`; the deployed browser page does not call GitHub APIs.
 - **Pinned + ledger model** — `src/lib/github.ts` takes the pinned repos (Connections departures board and the map's Side Projects line) directly from the profile `pinnedItems` (pin order, owned non-forks, metadata repos excluded) and builds the "Later departures" ledger from the first 100 recently updated public non-fork repos minus pins; there is no pagination. Requests time out after 10 s and Pages lookups run six at a time.
 - **Pages URL enrichment** — REST `GET /repos/jonathanperis/{repo}/pages` provides `pagesUrl` (an `http://` URL is upgraded to `https://`); standard `https://jonathanperis.dev/<repo>/` homepage URLs are fallback Pages links.
 - **Fallback data** — `FALLBACK` covers absent tokens and failed/unusable GraphQL fetches. Individual Pages lookup failures preserve fetched repo data and standard Pages homepage fallbacks.
 - **Shared profile data** — `src/lib/data.ts` powers the portfolio, resume, terminal command table, and JSON-LD (`YEARS_OF_EXPERIENCE`, `PROFILE.address`, and `CURRENT_ROLE` are single sources). Check remaining presentation copy in `src/components/` (sign, status strip, sections) and the station captions in `src/lib/metro.ts` when updating profile facts. `public/cv_jonathan_peris.pdf` is a checked-in print of `/resume/` (headless Chrome, A4); regenerate it after resume or `data.ts` changes (see [Resume Page](wiki/resume_page.md#downloadable-pdf)).
-- **Terminal easter egg** — Konami code opens a native `<dialog>` terminal. Static output is built at build time by `buildCommandTable()` (`terminal-commands.ts`); `runCommand()` (`terminal.ts`) resolves own-key commands only and handles `help`, `about`, `stack`, `contact`, `neofetch`, `git log`, `ls`, `cat availability.txt`, `whoami`, `pwd`, `date`, `sudo hire me`, `echo`, `clear`, `exit`, and `quit`.
-- **SEO** — `RootLayout.astro` derives canonical, Open Graph URL, and English alternate URL from the page canonical path and configured site. Astro generates `sitemap-index.xml` and `sitemap-0.xml`; robots advertises the generated index plus the sitemaps of the project sites served under `/<repo>/`. `public/sitemap.xml` preserves the old entry point as a compatibility index, without handwritten route entries or timestamps.
+- **Terminal easter egg** — Strictly keyboard-only Konami code opens a native `<dialog>` CCO console with bottom quick-command chips and single-prefix `Tab` autocomplete. Static output is built at build time by `buildCommandTable()` (`terminal-commands.ts`); `runCommand()` (`terminal.ts`) resolves own-key commands only and handles `help`, `about`, `stack`, `lines`, `status`, `contact`, `neofetch`, `git log`, `ls`, `cat availability.txt`, `whoami`, `pwd`, `date`, `sudo hire me`, `echo`, `clear`, `exit`, and `quit`.
+- **SEO** — `RootLayout.astro` derives canonical, Open Graph URL, and English alternate URL from the page canonical path and configured site (skipped on `noindex` `/404/`). Social previews use `/share-card.png` (`image/png`, `1200x630` vector metro schematic), while `/profile-image-sharing.jpeg` stays for JSON-LD `Person.image`. Astro generates `sitemap-index.xml` and `sitemap-0.xml`; robots advertises the generated index plus the sitemaps of the project sites served under `/<repo>/`. `public/sitemap.xml` preserves the old entry point as a compatibility index, without handwritten route entries or timestamps.
 - **Documentation status** — `wiki/` is repository Markdown, not a deployed documentation route; GitHub Wiki is disabled. PRODUCT/DESIGN distinguish implemented UI from proposals. Update related docs using the maintenance map above.
 
 ---
@@ -108,7 +108,9 @@ jonathanperis.github.io/
 ├── src/
 │   ├── pages/
 │   │   ├── index.astro
-│   │   └── resume.astro
+│   │   ├── resume.astro
+│   │   ├── 404.astro
+│   │   └── llms.txt.ts
 │   ├── components/
 │   │   ├── sections/            # MetroMap, StationIndex, Connections, LineGuide, ServiceNotes, CustomerInfo
 │   │   ├── Terminal.astro
@@ -128,9 +130,11 @@ jonathanperis.github.io/
 │       └── globals.css
 ├── public/
 │   ├── cv_jonathan_peris.pdf    # Checked-in print of /resume/
+│   ├── share-card.png           # 1200x630 vector metro schematic OG/Twitter card
+│   ├── profile-image-sharing.jpeg # 1024x1024 portrait for JSON-LD Person.image
 │   ├── manifest.json
 │   ├── robots.txt / sitemap.xml
-│   └── favicon.svg / apple-touch-icon.png / icon-192.png / icon-512.png
+│   └── favicon.svg / apple-touch-icon.png / icon-{192,512}.png / icon-maskable-{192,512}.png
 ├── wiki/
 ├── astro.config.ts
 ├── tsconfig.json
