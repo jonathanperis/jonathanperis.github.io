@@ -89,12 +89,12 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
   <fieldset class="legend">
     <legend>Lines<b class="dsep">·</b><span>pick one to follow</span></legend>
     <label class="all" for="line-all">
-      <input type="radio" name="line" id="line-all" checked />
+      <input type="radio" name="line" id="line-all" checked aria-label="All lines" />
       <span class="swatch" aria-hidden="true"></span>All lines
     </label>
     {MAP_LINES.map((id) => (
       <label for={`line-${id}`}>
-        <input type="radio" name="line" id={`line-${id}`} />
+        <input type="radio" name="line" id={`line-${id}`} aria-label={`Line ${id}: ${LINES[id].name}`} />
         <RouteBullet line={id} />{LINES[id].name}
       </label>
     ))}
