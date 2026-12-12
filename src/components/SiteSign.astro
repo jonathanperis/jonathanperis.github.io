@@ -29,12 +29,12 @@ const subtitleParts = PROFILE.headline
       <div class="routes">
         <span class="routes-label">Lines</span>
         {MAP_LINES.map((id) => (
-          <label for={`line-${id}`} class="bullet" data-line={id} title={`Highlight the ${LINES[id].name} line`}>
-            <span aria-hidden="true">{id}</span>
+          <label for={`line-${id}`} class="bullet" data-line={id} aria-hidden="true">
+            <span class="bullet-tip" title={`Highlight the ${LINES[id].name} line`}>{id}</span>
           </label>
         ))}
-        <label for="line-all" class="routes-reset" title="Show all lines">
-          <span aria-hidden="true">All ×</span>
+        <label for="line-all" class="routes-reset" aria-hidden="true">
+          <span title="Show all lines">All ×</span>
         </label>
       </div>
       <nav aria-label="Primary navigation">
@@ -122,6 +122,13 @@ const subtitleParts = PROFILE.headline
     font-size: 22px;
     cursor: pointer;
     transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.15s ease;
+  }
+  .bullet-tip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
   }
   /* Invisible hit pad keeps touch targets >= 42px without inflating the visible roundel. */
   .routes .bullet::after {
