@@ -1,4 +1,5 @@
 ---
+import RouteBullet from '../components/RouteBullet.astro';
 import RootLayout from '../layouts/RootLayout.astro';
 import {
   CURRENT_ROLE,
@@ -86,7 +87,13 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
   <!-- Screen-only toolbar -->
   <div class="toolbar">
     <div>
-      <a href="/">&larr; Back to portfolio</a>
+      <div class="toolbar-left">
+        <a href="/">&larr; Back to portfolio</a>
+        <span class="toolbar-meta">
+          <RouteBullet line={1} size={13} />
+          <span>A4 · 2-page timetable</span>
+        </span>
+      </div>
       <div class="toolbar-actions">
         <a
           class="toolbar-pdf"
@@ -104,7 +111,7 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
     </div>
   </div>
 
-  <main class="sheet">
+  <main id="main-content" class="sheet">
     <header>
       <h1>{PROFILE.name}</h1>
       <p class="role">
@@ -230,6 +237,7 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       </div>
     </section>
   </main>
+  <p class="sheet-foot">Formatted for exact 2-page A4 print · Synced from portfolio data</p>
 
   <script>
     document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
@@ -241,17 +249,46 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       position: sticky;
       top: 0;
       z-index: 10;
+      padding-top: 6px;
       background: var(--color-sign);
       color: #fff;
+      --focus-ring: var(--color-highlight, #ffd94d);
+    }
+    .toolbar::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #fff;
+      opacity: 0.92;
+    }
+    .toolbar :focus-visible {
+      outline-color: var(--focus-ring);
     }
     .toolbar > div {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      max-width: 210mm;
+      max-width: calc(210mm + 40px);
       margin: 0 auto;
-      padding: 12px 0;
+      padding: 12px 20px;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .toolbar-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #bdbdb8;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
     }
     .toolbar a {
       border-bottom: 2px solid transparent;
@@ -304,6 +341,22 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       color: #2a2a28;
       font-size: 9.8pt;
       line-height: 1.44;
+    }
+    @media screen {
+      .sheet {
+        border: 1px solid #cbc8be;
+        border-top: 3px solid var(--color-line-1);
+        box-shadow: 0 2px 12px rgb(21 21 21 / 0.06), 6px 6px 0 rgb(21 21 21 / 0.05);
+      }
+      .sheet-foot {
+        max-width: 210mm;
+        margin: -44px auto 48px;
+        padding: 0 20px;
+        color: var(--color-grey);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        text-align: center;
+      }
     }
 
     /* ── Header ── */
@@ -618,10 +671,18 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
         flex-wrap: wrap;
         padding: 12px 18px;
       }
+      .toolbar-meta {
+        display: none;
+      }
       .sheet {
         margin: 0;
         padding: 24px 16px;
         border: 0;
+        border-top: 3px solid var(--color-line-1);
+        box-shadow: none;
+      }
+      .sheet-foot {
+        margin: 16px auto 32px;
       }
       .highlights {
         grid-template-columns: 1fr;
@@ -668,7 +729,8 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .toolbar {
+      .toolbar,
+      .sheet-foot {
         display: none;
       }
       .sheet {
@@ -676,6 +738,7 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
         margin: 0;
         padding: 0;
         border: 0;
+        box-shadow: none;
         font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
         font-size: 9pt;
         line-height: 1.38;

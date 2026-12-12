@@ -3,17 +3,23 @@ import { buildCommandTable } from "../lib/terminal-commands";
 
 // Escape "<" so command output can never close the JSON script element early.
 const commands = JSON.stringify(buildCommandTable()).replace(/</g, "\\u003c");
+const QUICK_COMMANDS = ["help", "about", "stack", "lines", "git log", "neofetch", "contact", "sudo hire me", "clear"];
 ---
 
 <dialog class="terminal-dialog" aria-label="Interactive terminal" data-terminal>
+  <div class="terminal-stripe" aria-hidden="true"></div>
   <div class="terminal-titlebar">
+    <span class="terminal-dot" aria-hidden="true"></span>
     <span>Control room<b class="dsep">·</b>jonathan.sh</span>
-    <button type="button" data-terminal-close>Close</button>
+    <span class="terminal-actions">
+      <span class="terminal-esc" aria-hidden="true">[ESC]</span>
+      <button type="button" data-terminal-close>Close</button>
+    </span>
   </div>
   <div class="terminal-body" data-terminal-body>
     <div role="log" aria-live="polite" data-terminal-output></div>
     <div class="terminal-input-row">
-      <span aria-hidden="true">$</span>
+      <span class="terminal-prompt" aria-hidden="true">cco@sp-metro:~$</span>
       <input
         autofocus
         aria-label="Terminal command"
@@ -24,23 +30,120 @@ const commands = JSON.stringify(buildCommandTable()).replace(/</g, "\\u003c");
       />
     </div>
   </div>
+  <div class="terminal-chips" role="toolbar" aria-label="Quick commands" data-terminal-chips>
+    {QUICK_COMMANDS.map((cmd) => (
+      <button type="button" class="terminal-chip" data-terminal-cmd={cmd}>{cmd}</button>
+    ))}
+  </div>
 </dialog>
 <script is:inline type="application/json" id="terminal-commands" set:html={commands}></script>
+
+<style>
+  .terminal-dialog {
+    --focus-ring: var(--color-highlight, #ffd94d);
+  }
+  .terminal-dialog :focus-visible {
+    outline-color: var(--focus-ring);
+  }
+  .terminal-stripe {
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--color-line-1) 0 20%,
+      var(--color-line-2) 20% 40%,
+      var(--color-line-3) 40% 60%,
+      var(--color-line-4) 60% 80%,
+      var(--color-line-5) 80% 100%
+    );
+  }
+  .terminal-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-line-5);
+  }
+  .terminal-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-left: auto;
+  }
+  .terminal-actions button {
+    margin-left: 0;
+  }
+  .terminal-esc {
+    color: #9e9e97;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+  .terminal-body {
+    height: min(24rem, 58dvh);
+  }
+  .terminal-body :global(.cmd-line + .out-line),
+  .terminal-body :global(.out-line + .cmd-line) {
+    margin-top: 0.45rem;
+  }
+  .terminal-input-row {
+    margin-top: 0.35rem;
+    padding: 0.15rem 0 0.15rem 0.5rem;
+    border-left: 3px solid transparent;
+  }
+  .terminal-input-row:focus-within {
+    border-left-color: var(--color-line-6);
+  }
+  .terminal-prompt {
+    flex: none;
+    white-space: nowrap;
+  }
+  .terminal-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0.65rem 1rem;
+    border-top: 1px solid #3a3a37;
+    background: #1c1c1a;
+  }
+  .terminal-chip {
+    padding: 3px 8px 2px;
+    border: 1px solid #4a4a46;
+    background: #161616;
+    color: #d9d9d4;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .terminal-chip:hover {
+    border-color: var(--color-line-6);
+    background: var(--color-line-6);
+    color: var(--color-ink);
+  }
+</style>
 
 <script>
   import { runCommand, type CommandTable } from "../lib/terminal";
 
   const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
-  const GREETING = ["  jonathan.sh ready", '  Type "help" for commands.', ""];
+  const GREETING = [
+    "  CCO · OPERATIONS CONTROL CONSOLE · JONATHAN.SH",
+    '  Lines 1–8: GOOD SERVICE · Type "help" or pick a command below.',
+    "",
+  ];
 
   const dialog = document.querySelector<HTMLDialogElement>("[data-terminal]");
   const body = dialog?.querySelector<HTMLElement>("[data-terminal-body]");
   const output = dialog?.querySelector<HTMLElement>("[data-terminal-output]");
   const input = dialog?.querySelector<HTMLInputElement>("[data-terminal-input]");
   const closeButton = dialog?.querySelector<HTMLButtonElement>("[data-terminal-close]");
+  const chips = dialog?.querySelector<HTMLElement>("[data-terminal-chips]");
 
   if (dialog && body && output && input && closeButton) {
     const table = JSON.parse(document.getElementById("terminal-commands")?.textContent ?? "{}") as CommandTable;
+    const allCommands = [...Object.keys(table), "date", "echo", "clear", "exit", "quit"];
     const history: string[] = [];
     let historyIndex = -1;
     let recentKeys: string[] = [];
@@ -75,7 +178,7 @@ const commands = JSON.stringify(buildCommandTable()).replace(/</g, "\\u003c");
       if (result.kind === "clear") output.replaceChildren();
       else if (result.kind === "exit") dialog.close();
       else {
-        print([`$ ${command}`], "cmd-line");
+        print([`cco@sp-metro:~$ ${command}`], "cmd-line");
         print(result.lines);
       }
     };
@@ -101,13 +204,30 @@ const commands = JSON.stringify(buildCommandTable()).replace(/</g, "\\u003c");
     input.addEventListener("keydown", (event) => {
       // Enter that confirms an IME composition must not submit a half-typed command.
       if (event.key === "Enter" && !event.isComposing) submit();
-      else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      else if (event.key === "Tab") {
+        const prefix = input.value.trim().toLowerCase();
+        if (!prefix) return;
+        const matches = allCommands.filter((cmd) => cmd.startsWith(prefix));
+        if (matches.length === 1) {
+          event.preventDefault();
+          input.value = matches[0];
+        }
+      } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         recall(event.key === "ArrowUp" ? -1 : 1);
       } else if (event.key === "l" && event.ctrlKey) {
         event.preventDefault();
         output.replaceChildren();
       }
+    });
+
+    chips?.addEventListener("click", (event) => {
+      const chip = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-terminal-cmd]");
+      const cmd = chip?.dataset.terminalCmd;
+      if (!cmd) return;
+      input.value = cmd;
+      submit();
+      if (dialog.open) input.focus();
     });
 
     closeButton.addEventListener("click", () => dialog.close());
