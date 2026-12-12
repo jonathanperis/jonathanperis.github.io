@@ -22,13 +22,13 @@ const NORTH_EAST = unit([1, -1]);
 
 // Hand-drawn line routes in the 1440 × 692 viewBox. The Career line is the reference; .NET, Azure and
 // Architecture run parallel to it (below, above, and outermost above) once they join.
-// The opening spur covers 2008–2013 and stays below the title block.
-const career: Point[] = [[96, 352], [96, 560], [300, 560], [420, 440], [700, 440], [820, 320], [1230, 320]];
-// .NET starts at Conecta (2013), on the eastbound run, and does not follow the earlier spur.
-const dotnet = offsetPolyline([[232, 560], [300, 560], [420, 440], [700, 440], [820, 320], [1230, 320]], LINE_SPACING);
-const azure: Point[] = [[600, 96], ...offsetPolyline([[600, 440], [700, 440], [820, 320], [1230, 320]], -LINE_SPACING)];
+// Track caps overlap terminal roundels (r = 15, Line 2 r = 11) by 1px so there is no white seam.
+const career: Point[] = [[96, 366], [96, 560], [300, 560], [420, 440], [700, 440], [820, 320], [1230, 320]];
+// .NET starts at Conecta (2013) with a short west stub seating the Line 2 origin badge cleanly on track.
+const dotnet = offsetPolyline([[210, 560], [300, 560], [420, 440], [700, 440], [820, 320], [1230, 320]], LINE_SPACING);
+const azure: Point[] = [[600, 94], ...offsetPolyline([[600, 440], [700, 440], [820, 320], [1230, 320]], -LINE_SPACING)];
 // Architecture drops in from the top and joins the bundle at XP Inc., the first role built on its patterns.
-const architecture: Point[] = [[830, 84], [830, 320 - 2 * LINE_SPACING], [1230, 320 - 2 * LINE_SPACING]];
+const architecture: Point[] = [[830, 70], [830, 320 - 2 * LINE_SPACING], [1230, 320 - 2 * LINE_SPACING]];
 const sideEnd = 412 + Math.max(repos.length - 1, 0) * REPO_STEP + 34;
 const side: Point[] = [[1230, 320], [1296, 320], [1340, 364], [1340, sideEnd]];
 
@@ -36,14 +36,21 @@ const careerPath = roundedPath(career);
 const routes: Array<{ line: LineId; d: string }> = [
   { line: 4, d: roundedPath(architecture) },
   ...(repos.length ? [{ line: 5 as LineId, d: roundedPath(side) }] : []),
-  { line: 3, d: roundedPath(azure, -LINE_SPACING) },
+  // Standalone 90° Azure entry uses offset 0 to match Architecture's curvature; bundled 45° bends stay concentric.
+  { line: 3, d: roundedPath(azure, [0, -LINE_SPACING, -LINE_SPACING]) },
   { line: 2, d: roundedPath(dotnet, LINE_SPACING) },
   { line: 1, d: careerPath },
 ];
 
 // Skill stops along the Azure and Architecture lines come straight from data.ts.
-const azureStops = SKILLS.cloud.filter((skill) => skill !== "Azure").map((name, i) => ({ name, y: 150 + i * 56 }));
-const archStops = SKILLS.architecture.map((name, i) => ({ name, y: 100 + i * 28 }));
+const ARCH_MAP_LABELS: Record<string, string> = {
+  "Clean & Hexagonal Architecture": "Clean & Hexagonal",
+};
+const azureStops = SKILLS.cloud.filter((skill) => skill !== "Azure").map((name, i) => ({ name, y: 148 + i * 62 }));
+const archStops = SKILLS.architecture.map((name, i) => ({
+  name: ARCH_MAP_LABELS[name] ?? name,
+  y: 92 + i * 31,
+}));
 
 const direction = { E: EAST, NE: NORTH_EAST } as const;
 const stations = STATIONS.map((station) => {
@@ -55,11 +62,17 @@ const stations = STATIONS.map((station) => {
     period: `${from} — ${to}`,
     shape: station.map.span[0] === station.map.span[1]
       ? null
-      : capsule(station.map.at, dir, station.map.span[0], station.map.span[1], isTerminus ? 11 : 9.5),
+      : capsule(station.map.at, dir, station.map.span[0], station.map.span[1], isTerminus ? 10.5 : 8.5),
   };
 });
 const terminus = stations[stations.length - 1];
 const [terminusFrom] = stationPeriod(TERMINUS);
+// Derive terminus leader end directly from terminus.shape so spacing updates never drift.
+const terminusCenterY = terminus.map.at[1] + ((terminus.map.span[0] + terminus.map.span[1]) / 2) * LINE_SPACING;
+const terminusTopY = terminus.shape ? terminusCenterY + terminus.shape.y : terminus.map.at[1] - 10.5;
+const leaderEndY = Number((terminusTopY - 4).toFixed(1));
+const terminusLeaderPath = `M1172,160 V260 H${terminus.map.at[0]} V${leaderEndY}`;
+
 // Year only: periods may start with a month ("Aug 2011").
 const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
 ---
@@ -71,6 +84,37 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     <p class="meta">{YEARS_OF_EXPERIENCE} years of production software, drawn as a line: {STATIONS.length} stations, one terminus. The colored lines are the threads that kept running through it. Pick a line to follow it.</p>
   </div>
 
+  <!-- Line filter: plain radios + :has() in globals.css, so it needs no JavaScript.
+       Placed before .scroller so keyboard users reach the filter before the SVG links, and mobile puts it above the map. -->
+  <fieldset class="legend">
+    <legend>Lines<b class="dsep">·</b><span>pick one to follow</span></legend>
+    <label class="all" for="line-all">
+      <input type="radio" name="line" id="line-all" checked />
+      <span class="swatch" aria-hidden="true"></span>All lines
+    </label>
+    {MAP_LINES.map((id) => (
+      <label for={`line-${id}`}>
+        <input type="radio" name="line" id={`line-${id}`} />
+        <RouteBullet line={id} />{LINES[id].name}
+      </label>
+    ))}
+    <div class="legend-key" aria-hidden="true">
+      <span class="key-item">
+        <svg viewBox="0 0 26 16" class="key-local">
+          <line x1="0" y1="8" x2="26" y2="8" stroke="var(--color-line-1)" stroke-width="5" />
+          <circle cx="13" cy="8" r="4.8" fill="#fff" stroke="var(--color-ink)" stroke-width="2.2" />
+        </svg>Local stop
+      </span>
+      <span class="key-item">
+        <svg viewBox="0 0 30 20" class="key-interchange">
+          <rect x="0" y="3.5" width="30" height="5.5" fill="var(--color-line-1)" />
+          <rect x="0" y="11" width="30" height="5.5" fill="var(--color-line-2)" />
+          <rect x="10" y="1.3" width="10" height="17.4" rx="5" fill="#fff" stroke="var(--color-ink)" stroke-width="2.2" />
+        </svg>Interchange
+      </span>
+    </div>
+  </fieldset>
+
   <p class="swipe" aria-hidden="true">
     <svg viewBox="0 0 20 20"><path d="M17 10H5M10 4l-6 6 6 6" /></svg>Swipe back to {originYear}
   </p>
@@ -80,14 +124,21 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
       <!-- Coast: Itanhaém, where the line starts -->
       <g aria-hidden="true">
         <path d="M0,668 H292 L344,720 H0 Z" class="water" />
+        <path d="M0,676 H289 L336,720" class="bathymetry" />
         <path d="M0,668 H292 L344,720" class="coast" />
-        <text x="150" y="702" class="sea">Oceano Atlântico</text>
-        <rect x="58" y="661" width="14" height="14" class="st" />
-        <text x="80" y="658" class="town">ITANHAÉM, SP</text>
+        <text x="58" y="696" class="sea">Oceano Atlântico</text>
+        <rect x="58" y="661" width="14" height="14" class="depot-mark" />
+        <circle cx="65" cy="668" r="2.6" class="depot-dot" />
+        <text x="80" y="658" class="town">ITANHAÉM, SP<tspan class="coord" dx="8">24°11′S</tspan></text>
       </g>
 
       <g aria-hidden="true">
         {routes.map(({ line, d }) => <path d={d} class="route" data-line={line} data-lines={line} />)}
+        <!-- Subtle inline directional chevrons showing 2008 → Present → Side Projects flow -->
+        <path d="M-3.2,-1.8 L0,1.8 L3.2,-1.8" transform="translate(96,498)" class="chev" data-lines="1" />
+        {repos.length > 0 && (
+          <path d="M-1.8,-3.2 L1.8,0 L-1.8,3.2" transform="translate(1318,342) rotate(45)" class="chev" data-lines="5" />
+        )}
       </g>
 
       <g data-lines="3">
@@ -104,18 +155,43 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
       </g>
 
       <!-- The train rides the Career line once on load and waits at the terminus (CSS motion path). -->
-      <g class="train" style={`offset-path: path("${careerPath}")`} aria-hidden="true">
-        <rect x="-19" y="-7.5" width="38" height="15" rx="7.5" />
-        <rect x="-12" y="-3" width="6" height="6" rx="1" class="win" />
-        <rect x="-3" y="-3" width="6" height="6" rx="1" class="win" />
-        <rect x="6" y="-3" width="6" height="6" rx="1" class="win" />
+      <g class="train" data-lines="1" style={`offset-path: path("${careerPath}")`} aria-hidden="true">
+        <path d="M-17,-7.5 H11 C17,-7.5 21,-4 21,0 C21,4 17,7.5 11,7.5 H-17 C-19.5,7.5 -21,5.8 -21,3.5 V-3.5 C-21,-5.8 -19.5,-7.5 -17,-7.5 Z" class="car" />
+        <rect x="-20" y="2.2" width="38" height="2.4" rx="1" class="stripe" />
+        <rect x="-15" y="-4.5" width="7" height="5" rx="1" class="win" />
+        <rect x="-5" y="-4.5" width="7" height="5" rx="1" class="win" />
+        <path d="M5,-4.5 H12.5 C15,-4.5 17,-2.6 17.6,0.5 H5 Z" class="win" />
+        <rect x="18.2" y="1.8" width="2.2" height="2.8" rx="1" class="lamp" />
       </g>
 
       {stations.slice(0, -1).map((station) => (
         <a href={`#stn-${station.id}`} class="stop" data-lines={station.lines.join(" ")} aria-label={`${station.name}, ${station.period}`}>
-          {station.shape
-            ? <rect {...station.shape} class="st" />
-            : <circle cx={station.map.at[0]} cy={station.map.at[1]} r="9" class="st" />}
+          {station.shape ? <>
+            <rect
+              x={station.shape.x - 10}
+              y={station.shape.y - 8}
+              width={station.shape.width + 20}
+              height={station.shape.height + 16}
+              rx={station.shape.rx + 10}
+              transform={station.shape.transform}
+              class="hit"
+            />
+            <rect
+              x={station.shape.x - 4}
+              y={station.shape.y - 4}
+              width={station.shape.width + 8}
+              height={station.shape.height + 8}
+              rx={station.shape.rx + 4}
+              transform={station.shape.transform}
+              class="focus-halo"
+              aria-hidden="true"
+            />
+            <rect {...station.shape} class="st" />
+          </> : <>
+            <circle cx={station.map.at[0]} cy={station.map.at[1]} r="18" class="hit" />
+            <circle cx={station.map.at[0]} cy={station.map.at[1]} r="12.5" class="focus-halo" aria-hidden="true" />
+            <circle cx={station.map.at[0]} cy={station.map.at[1]} r="8.5" class="st" />
+          </>}
           {station.map.label && <>
             <text x={station.map.label.x} y={station.map.label.y} text-anchor={station.map.label.anchor ?? "start"} class="nm">{station.short}</text>
             <text x={station.map.label.x} y={station.map.label.y + 17} text-anchor={station.map.label.anchor ?? "start"} class="cap">{station.caption}</text>
@@ -125,71 +201,92 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
 
       <!-- Terminus callout -->
       <a href={`#stn-${terminus.id}`} class="stop here" data-lines={terminus.lines.join(" ")} aria-label={`You are here: ${terminus.name}, since ${terminusFrom}`}>
-        <circle cx={terminus.map.at[0]} cy={terminus.map.at[1]} r="22" class="pulse" aria-hidden="true" />
-        {terminus.shape && <rect {...terminus.shape} class="st" />}
-        <path d="M1230,272 V260" class="leader" />
-        <rect x="1172" y="134" width="128" height="26" class="yah-box" />
-        <text x="1236" y="152" text-anchor="middle" class="yah">YOU ARE HERE</text>
-        <text x="1172" y="194" class="nm big">{terminus.short}</text>
-        <text x="1172" y="216" class="cap">{terminusFrom} — now</text>
-        <text x="1172" y="234" class="cap">{terminus.roles[0].location}</text>
-        {repos.length > 0 && <text x="1172" y="252" class="cap change">Change here for Line 5</text>}
+        {terminus.shape && <>
+          <g transform={terminus.shape.transform} aria-hidden="true">
+            <rect
+              x={terminus.shape.x - 5}
+              y={terminus.shape.y - 5}
+              width={terminus.shape.width + 10}
+              height={terminus.shape.height + 10}
+              rx={terminus.shape.rx + 5}
+              class="pulse"
+            />
+          </g>
+          <rect
+            x={terminus.shape.x - 10}
+            y={terminus.shape.y - 8}
+            width={terminus.shape.width + 20}
+            height={terminus.shape.height + 16}
+            rx={terminus.shape.rx + 10}
+            transform={terminus.shape.transform}
+            class="hit"
+          />
+          <rect
+            x={terminus.shape.x - 4}
+            y={terminus.shape.y - 4}
+            width={terminus.shape.width + 8}
+            height={terminus.shape.height + 8}
+            rx={terminus.shape.rx + 4}
+            transform={terminus.shape.transform}
+            class="focus-halo"
+            aria-hidden="true"
+          />
+          <rect {...terminus.shape} class="st" />
+        </>}
+        <path d={terminusLeaderPath} class="leader" />
+        <rect x="1172" y="134" width="140" height="26" class="yah-box" />
+        <circle cx="1186" cy="147" r="3.2" class="yah-dot" aria-hidden="true" />
+        <text x="1197" y="151.5" class="yah">YOU ARE HERE</text>
+        <text x="1182" y="192" class="nm big">{terminus.short}</text>
+        <text x="1182" y="213" class="cap">{terminusFrom} — now</text>
+        <text x="1182" y="230" class="cap">{terminus.roles[0].location}</text>
+        {repos.length > 0 && <>
+          <circle cx="1189" cy="245" r="7" class="change-bullet" aria-hidden="true" />
+          <text x="1189" y="248.6" text-anchor="middle" class="change-n" aria-hidden="true">5</text>
+          <text x="1202" y="249" class="cap change">Change here for Line 5</text>
+        </>}
       </a>
 
       {repos.map((repo, i) => {
         const y = 412 + i * REPO_STEP;
         return (
           <a href={`#repo-${repo.title}`} class="stop repo" data-lines="5" aria-label={`${repo.title}, ${repo.lang || "repository"}`}>
-            <line {...tick([1340, y], SOUTH, 1)} class="tick" data-line="5" />
-            <text x="1316" y={y + 2} text-anchor="end" class="repo-nm">{repo.title}</text>
-            <text x="1316" y={y + 17} text-anchor="end" class="cap">{[repo.lang, `★${repo.stars}`].filter(Boolean).join(" · ")}</text>
+            <circle cx="1340" cy={y} r="18" class="hit" />
+            <circle cx="1340" cy={y} r="10.5" class="focus-halo" aria-hidden="true" />
+            <circle cx="1340" cy={y} r="5.5" class="repo-st" />
+            <text x="1320" y={y + 2} text-anchor="end" class="repo-nm">{repo.title}</text>
+            <text x="1320" y={y + 17} text-anchor="end" class="cap">{[repo.lang, `★${repo.stars}`].filter(Boolean).join(" · ")}</text>
           </a>
         );
       })}
 
       <g aria-hidden="true">
         {[
-          { line: 1 as LineId, at: [70, 352] },
-          { line: 3 as LineId, at: [600, 80] },
-          { line: 4 as LineId, at: [830, 68] },
-          ...(repos.length ? [{ line: 5 as LineId, at: [1340, sideEnd + 16] }] : []),
-        ].map(({ line, at }) => (
+          { line: 1 as LineId, at: [96, 352], r: 15 },
+          { line: 2 as LineId, at: [200, 560 + LINE_SPACING], r: 11 },
+          { line: 3 as LineId, at: [600, 80], r: 15 },
+          { line: 4 as LineId, at: [830, 56], r: 15 },
+          ...(repos.length ? [{ line: 5 as LineId, at: [1340, sideEnd + 14], r: 15 }] : []),
+        ].map(({ line, at, r }) => (
           <g data-lines={line}>
-            <circle cx={at[0]} cy={at[1]} r="15" class="end" data-line={line} />
-            <text x={at[0]} y={at[1] + 5.4} text-anchor="middle" class:list={["end-n", { dark: line === 4 }]}>{line}</text>
+            <circle cx={at[0]} cy={at[1]} r={r} class="end" data-line={line} />
+            <text
+              x={at[0]}
+              y={at[1] + (r === 11 ? 4.3 : 5.4)}
+              text-anchor="middle"
+              class:list={["end-n", { dark: line === 4, sm: r === 11 }]}>{line}</text>
           </g>
         ))}
-        <g transform="translate(1380,74)">
-          <circle r="22" class="compass" />
-          <path d="M0,-16 L7,8 L0,3 L-7,8 Z" />
-          <text y="-28" text-anchor="middle" class="cap strong">N</text>
+        <g transform="translate(1384,58)">
+          <circle r="18" class="compass" />
+          <path d="M0,-21 V-14 M0,14 V21 M-21,0 H-14 M14,0 H21" class="compass-hair" />
+          <path d="M0,-12 L5.5,6 L0,2 L-5.5,6 Z" />
+          <text y="-24" text-anchor="middle" class="cap strong">N</text>
         </g>
-        <text x="1410" y="128" text-anchor="end" class="cap">Diagram not to scale</text>
+        <text x="1414" y="98" text-anchor="end" class="cap">Diagram not to scale</text>
       </g>
     </svg>
   </div>
-
-  <!-- Line filter: plain radios + :has() in globals.css, so it needs no JavaScript. -->
-  <fieldset class="legend">
-    <legend>Lines<b class="dsep">·</b><span>pick one to follow</span></legend>
-    <label class="all">
-      <input type="radio" name="line" id="line-all" checked />
-      <span class="swatch" aria-hidden="true"></span>All lines
-    </label>
-    {MAP_LINES.map((id) => (
-      <label for={`line-${id}`}>
-        <input type="radio" name="line" id={`line-${id}`} />
-        <RouteBullet line={id} />{LINES[id].name}
-      </label>
-    ))}
-    <span class="interchange">
-      <svg viewBox="0 0 30 20" aria-hidden="true">
-        <rect x="0" y="3.5" width="30" height="5.5" fill="var(--color-line-1)" />
-        <rect x="0" y="11" width="30" height="5.5" fill="var(--color-line-2)" />
-        <rect x="10" y="1.3" width="10" height="17.4" rx="5" fill="#fff" stroke="var(--color-ink)" stroke-width="2.4" />
-      </svg>Interchange
-    </span>
-  </fieldset>
 </div>
 
 <style>
@@ -207,7 +304,8 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
   /* ── Title block and legend overlay the empty corners of the diagram ── */
   .title-block {
     position: absolute;
-    top: calc(30 * var(--u));
+    z-index: 2;
+    top: calc(24 * var(--u));
     left: calc(70 * var(--u));
     width: calc(470 * var(--u));
   }
@@ -227,7 +325,7 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     background: var(--color-ink);
   }
   .lede {
-    margin-top: calc(16 * var(--u));
+    margin-top: calc(14 * var(--u));
     font-size: calc(33 * var(--u));
     font-weight: 700;
     letter-spacing: -0.012em;
@@ -235,11 +333,11 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
   }
   .lede em {
     font-style: normal;
-    box-shadow: inset 0 -0.22em 0 #ffd94d;
+    box-shadow: inset 0 -0.22em 0 var(--color-highlight, #ffd94d);
   }
   .meta {
     max-width: 410px;
-    margin-top: calc(18 * var(--u));
+    margin-top: calc(14 * var(--u));
     color: var(--color-grey);
     font-size: calc(15 * var(--u));
     line-height: 1.45;
@@ -254,24 +352,26 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
 
   .legend {
     position: absolute;
-    top: calc(548 * var(--u));
+    z-index: 2;
+    top: calc(542 * var(--u));
     left: calc(470 * var(--u));
     display: grid;
     grid-template-columns: repeat(3, auto);
     align-items: center;
-    gap: calc(8 * var(--u)) calc(18 * var(--u));
-    padding: calc(14 * var(--u)) calc(18 * var(--u));
+    gap: calc(6 * var(--u)) calc(14 * var(--u));
+    padding: calc(10 * var(--u)) calc(16 * var(--u));
     border: 2px solid var(--color-ink);
     background: var(--color-card);
-    font-size: calc(14 * var(--u));
+    font-size: calc(13.5 * var(--u));
     font-weight: 700;
   }
   .legend legend {
     float: left;
     grid-column: 1 / -1;
-    font-size: 11px;
+    font-size: calc(11 * var(--u));
     font-weight: 800;
     letter-spacing: 0.16em;
+    line-height: 1.1;
     text-transform: uppercase;
   }
   .legend legend span {
@@ -280,26 +380,37 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     text-transform: none;
     font-weight: 600;
   }
-  .legend label,
-  .interchange {
+  .legend label {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 3px 8px 3px 4px;
+    gap: calc(8 * var(--u));
+    padding: calc(2 * var(--u)) calc(9 * var(--u)) calc(2 * var(--u)) calc(4 * var(--u));
     border: 2px solid transparent;
     border-radius: 99px;
-  }
-  .legend label {
     cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
   .legend label:hover {
     border-color: var(--color-hair);
   }
   .legend label:has(input:checked) {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #fff;
+  }
+  .legend label:has(input:checked) :global(.bullet) {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  }
+  .legend label:has(input:checked) .swatch {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  }
+  .legend:has(input:not(#line-all):checked) label.all {
+    border-style: dashed;
     border-color: var(--color-ink);
   }
   .legend label:has(input:focus-visible) {
-    outline: 3px solid var(--color-line-3);
+    outline: 3px solid var(--focus-ring, var(--color-line-3));
     outline-offset: 2px;
   }
   .legend input {
@@ -307,18 +418,42 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     opacity: 0;
     pointer-events: none;
   }
-  .legend .bullet {
-    font-size: calc(15 * var(--u));
+  .legend :global(.bullet) {
+    font-size: calc(14 * var(--u));
   }
   .swatch {
     width: 1.55em;
     height: 1.55em;
+    flex: none;
     border-radius: 50%;
     background: conic-gradient(var(--color-line-1) 0 20%, var(--color-line-2) 0 40%, var(--color-line-3) 0 60%, var(--color-line-4) 0 80%, var(--color-line-5) 0);
   }
-  .interchange svg {
-    width: 30px;
-    height: 20px;
+  .legend-key {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(18 * var(--u));
+    margin-top: calc(3 * var(--u));
+    padding-top: calc(7 * var(--u));
+    border-top: 1px solid var(--color-hair);
+    color: var(--color-grey);
+    font-size: calc(12 * var(--u));
+    font-weight: 600;
+  }
+  .key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .key-local {
+    width: calc(24 * var(--u));
+    height: calc(15 * var(--u));
+    flex: none;
+  }
+  .key-interchange {
+    width: calc(26 * var(--u));
+    height: calc(17 * var(--u));
     flex: none;
   }
 
@@ -332,26 +467,53 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     font-family: var(--font-sans);
   }
   .water { fill: var(--color-water); }
+  .bathymetry {
+    fill: none;
+    stroke: #bfd4df;
+    stroke-width: 1;
+  }
   .coast {
     fill: none;
     stroke: #9fb6c1;
     stroke-width: 1.5;
   }
   .sea {
-    fill: #5b7a88 !important;
+    fill: #3b5d6b !important;
     font-size: 13px;
     font-style: italic;
     letter-spacing: 0.04em;
+  }
+  .depot-mark {
+    fill: #fff;
+    stroke: var(--color-ink);
+    stroke-width: 2.5;
+  }
+  .depot-dot {
+    fill: var(--color-ink);
   }
   .town {
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.16em;
   }
+  .coord {
+    fill: #55554f !important;
+    font-family: var(--font-mono) !important;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
   .route {
     fill: none;
     stroke: var(--line);
     stroke-width: 12;
+  }
+  .chev {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .tick {
     stroke: var(--line);
@@ -360,8 +522,24 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
   .st {
     fill: #fff;
     stroke: var(--color-ink);
-    stroke-width: 3.5;
+    stroke-width: 3;
     transition: fill 0.15s ease;
+  }
+  .repo-st {
+    fill: #fff;
+    stroke: var(--color-line-5);
+    stroke-width: 3;
+    transition: fill 0.15s ease, stroke 0.15s ease;
+  }
+  .hit {
+    fill: transparent;
+  }
+  .focus-halo {
+    fill: none;
+    stroke: var(--focus-ring, var(--color-line-3));
+    stroke-width: 3;
+    opacity: 0;
+    pointer-events: none;
   }
   .nm {
     font-size: 17px;
@@ -387,6 +565,14 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     fill: var(--color-line-5) !important;
     font-weight: 700;
   }
+  .change-bullet {
+    fill: var(--color-line-5);
+  }
+  .change-n {
+    fill: #fff !important;
+    font-size: 10px;
+    font-weight: 800;
+  }
   .sk {
     font-size: 14.5px;
     font-weight: 600;
@@ -397,6 +583,7 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     font-weight: 700;
   }
   .yah-box { fill: var(--color-ink); }
+  .yah-dot { fill: var(--color-line-1); }
   .yah {
     fill: #fff !important;
     font-size: 12.5px;
@@ -404,6 +591,7 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     letter-spacing: 0.14em;
   }
   .leader {
+    fill: none;
     stroke: var(--color-ink);
     stroke-width: 2;
   }
@@ -413,11 +601,19 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     font-size: 16px;
     font-weight: 800;
   }
+  .end-n.sm {
+    font-size: 12.5px;
+  }
   .end-n.dark { fill: var(--color-ink) !important; }
   .compass {
     fill: none;
     stroke: var(--color-ink);
     stroke-width: 1.5;
+  }
+  .compass-hair {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1;
   }
 
   /* Stations are links into the Station Index. */
@@ -427,7 +623,15 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
   }
   .stop:hover .st,
   .stop:focus-visible .st {
-    fill: #ffd94d;
+    fill: var(--color-highlight, #ffd94d);
+  }
+  .stop.repo:hover .repo-st,
+  .stop.repo:focus-visible .repo-st {
+    fill: var(--color-highlight, #ffd94d);
+    stroke: var(--color-ink);
+  }
+  .stop:focus-visible .focus-halo {
+    opacity: 1;
   }
   .stop:hover .nm,
   .stop:hover .repo-nm,
@@ -439,18 +643,21 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
   }
   .stop:focus-visible .nm,
   .stop:focus-visible .repo-nm {
-    fill: var(--color-line-3);
+    fill: var(--focus-ring, var(--color-line-3));
   }
 
   .train {
     display: none;
   }
-  .train rect { fill: var(--color-ink); }
-  .train .win { fill: #ffd94d; }
+  .train .car { fill: var(--color-ink); }
+  .train .stripe { fill: var(--color-line-1); }
+  .train .win { fill: var(--color-highlight, #ffd94d); }
+  .train .lamp { fill: #fff8dc; }
   .pulse {
     fill: none;
     stroke: var(--color-line-1);
-    stroke-width: 3;
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
     opacity: 0;
     transform-box: fill-box;
     transform-origin: center;
@@ -460,7 +667,7 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     .train {
       display: block;
       offset-rotate: auto;
-      offset-distance: calc(100% - 36px);
+      offset-distance: calc(100% - 38px);
     }
   }
   /* Only animate when motion is welcome; otherwise the train simply waits at the terminus. */
@@ -480,8 +687,15 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     }
   }
   @keyframes pulse {
-    from { transform: scale(0.7); opacity: 0.8; }
-    to { transform: scale(2.1); opacity: 0; }
+    from { transform: scale(0.86); opacity: 0.85; }
+    to { transform: scale(1.42, 1.24); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse {
+      opacity: 0.36;
+      stroke-width: 2;
+      stroke-dasharray: 4 3;
+    }
   }
 
   /* ── Below 1100px the overlays stack and the map scrolls sideways at a readable size ── */
@@ -494,16 +708,46 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
       position: static;
       width: auto;
       max-width: 640px;
-      padding: 26px var(--pad) 18px;
+      padding: 26px var(--pad) 16px;
     }
     .lede { font-size: 26px; margin-top: 16px; }
     .meta { font-size: 15px; margin-top: 16px; }
+    .legend {
+      position: static;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px 10px;
+      margin: 0 var(--pad) 8px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+    }
+    .legend legend {
+      font-size: 11px;
+    }
+    .legend label {
+      gap: 8px;
+      padding: 4px 10px 4px 5px;
+    }
+    .legend :global(.bullet) { font-size: 14px; }
+    .legend-key {
+      gap: 16px;
+      margin-top: 4px;
+      padding-top: 8px;
+      font-size: 12px;
+    }
+    .key-local {
+      width: 24px;
+      height: 15px;
+    }
+    .key-interchange {
+      width: 26px;
+      height: 17px;
+    }
     .swipe {
       display: flex;
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
-      padding: 10px var(--pad);
+      padding: 8px var(--pad);
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.14em;
@@ -520,23 +764,36 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
     .scroller {
       overflow-x: auto;
       overflow-y: hidden;
+      overscroll-behavior-x: contain;
       direction: rtl;
       border-top: 2px solid var(--color-ink);
       border-bottom: 2px solid var(--color-ink);
+      background:
+        linear-gradient(to right, var(--color-paper) 35%, rgb(251 250 246 / 0)) left center / 28px 100%,
+        linear-gradient(to left, var(--color-paper) 35%, rgb(251 250 246 / 0)) right center / 28px 100%,
+        linear-gradient(to right, rgb(21 21 21 / 0.14), rgb(21 21 21 / 0)) left center / 14px 100%,
+        linear-gradient(to left, rgb(21 21 21 / 0.14), rgb(21 21 21 / 0)) right center / 14px 100%;
+      background-repeat: no-repeat;
+      background-color: var(--color-paper);
+      background-attachment: local, local, scroll, scroll;
     }
     .map {
       width: 1180px;
       max-width: none;
       direction: ltr;
     }
+  }
+
+  @media (max-width: 760px) {
     .legend {
-      position: static;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 8px 12px;
-      margin: 16px var(--pad) 0;
-      padding: 14px 16px;
-      font-size: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 8px;
+      padding: 10px 12px;
+      font-size: 13px;
     }
-    .legend .bullet { font-size: 14px; }
+    .legend label {
+      min-height: 36px;
+      padding: 4px 10px 4px 6px;
+    }
   }
 </style>
