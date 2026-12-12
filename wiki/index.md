@@ -23,9 +23,9 @@ These are repository-hosted Markdown documents in `wiki/`. GitHub Wiki is disabl
 - CSS-only line filter (radio group + `:has()`), map-to-index anchor links with `:target` highlights, and a CSS motion-path train that respects reduced motion
 - Scroll progress bar (CSS scroll-driven animation with a JavaScript fallback); content stays visible without JavaScript
 - Connections departures board (pinned repos) and "Later departures" ledger fetched at build time via GitHub GraphQL + Pages REST APIs
-- Print-optimized resume page generated from shared data (`/resume/`)
-- Interactive terminal easter egg (native `<dialog>`) triggered by Konami code
-- SEO optimized: JSON-LD, sitemap, robots.txt, Open Graph, Twitter cards, canonical URLs, and alternate language link
+- Print-optimized resume page generated from shared data (`/resume/`) and a zero-JS transit "Station Not Found / End of Line" recovery page (`/404/` → `404.html`)
+- Interactive CCO "Control room" terminal easter egg (native `<dialog>`) triggered strictly by keyboard Konami code, with quick-command chips and `Tab` autocomplete
+- SEO optimized: JSON-LD, sitemap, robots.txt, `/llms.txt`, lossless vector `/share-card.png` Open Graph & Twitter card, canonical URLs, and alternate language links
 - Self-hosted Overpass and Overpass Mono through the Astro Fonts API
 - Google Analytics 4 integration through `PUBLIC_GA_ID`, with attribute-driven CTA, social, and project events
 - Web app manifest and icons (no offline implementation)
@@ -56,4 +56,4 @@ Update the relevant guide in the same change as its source. Link to configuratio
 | Metadata, sitemap, analytics | Layout, Astro components, sitemap integration, [`public/`](../public/) | SEO & Analytics |
 | UI or experiment status | [`src/components/`](../src/components/), [`src/lib/terminal-commands.ts`](../src/lib/terminal-commands.ts), [`src/lib/terminal.ts`](../src/lib/terminal.ts), and global CSS | PRODUCT, DESIGN, Easter Egg |
 
-Before completing an update, resolve relative Markdown links, compare exact commands and symbols with source, and run the repository checks in [Getting Started](getting_started.md). Record browser-only or external-service checks separately from source/build verification. Last documentation/source audit: **2026-10-07**.
+Before completing an update, resolve relative Markdown links, compare exact commands and symbols with source, and run the repository checks in [Getting Started](getting_started.md). Record browser-only or external-service checks separately from source/build verification. Last documentation/source audit: **2026-12-12**.

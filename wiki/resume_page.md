@@ -10,8 +10,8 @@ The `/resume/` route renders a **print-optimized resume** from shared portfolio 
 
 - `src/pages/resume.astro` imports `PROFILE`, `SKILLS`, `EXPLORING_LANGUAGES`, `RESUME_HIGHLIGHTS`, `FEATURED_PROJECTS`, `LANGUAGES_SPOKEN`, `EDUCATION`, `EXPERIENCES`, and `YEARS_OF_EXPERIENCE` from `src/lib/data.ts`.
 - The page is wrapped in `RootLayout` with resume-specific title, description, and canonical path (`/resume/`). Canonical, Open Graph, and English alternate URLs all identify this route.
-- It renders header, summary + 3-column executive highlights strip, technical skills, primary experience entries (`2018 — Present`) + compact Earlier Engineering & IT Experience (`Aug 2011 — Sep 2018`), Selected Open Source & Systems Projects, and Education & Languages inside a `<main>` sheet. Email, website, LinkedIn, and GitHub in the header contact row are real links (`mailto:`/`https://`); location is plain text.
-- The screen toolbar provides both a direct **Download PDF** link (`/cv_jonathan_peris.pdf`, `cta_click` / `resume_download_pdf`) and a **Print / Save as PDF** button (`data-print`, `cta_click` / `resume_print`) wired by an Astro-processed page script that calls `window.print()`.
+- It renders header, summary + 3-column executive highlights strip, technical skills, primary experience entries (`2018 — Present`) + compact Earlier Engineering & IT Experience (`Aug 2011 — Sep 2018`), Selected Open Source & Systems Projects, and Education & Languages inside `<main id="main-content" class="sheet">` (wired to `RootLayout`'s skip link), followed by a screen-only `.sheet-foot` note. Email, website, LinkedIn, and GitHub in the header contact row are real links (`mailto:`/`https://`); location is plain text.
+- The sticky screen-only `.toolbar` matches the site's dark signage (`--color-sign`, 2px white top rule via `::before`, `#ffd94d` focus ring): `← Back to portfolio`, a Line 1 `RouteBullet` + `A4 · 2-page timetable` mono badge (hidden ≤760px), a direct outlined **Download PDF** link (`/cv_jonathan_peris.pdf`, `cta_click` / `resume_download_pdf`), and a red **Print / Save as PDF** button (`data-print`, `cta_click` / `resume_print`) wired by an Astro-processed page script that calls `window.print()`.
 
 ## Sections
 
@@ -28,17 +28,17 @@ The `/resume/` route renders a **print-optimized resume** from shared portfolio 
 
 Print rules live in [`src/pages/resume.astro`](../src/pages/resume.astro), alongside the resume markup. The page has dual styles:
 
-- **Screen:** an A4-width white sheet on the site's paper background, under a black (`sign`) toolbar with "Back to portfolio" and a red "Print / Save as PDF" button. Section heads are small red caps followed by a hairline rule. The mobile layout (`@media screen and (max-width: 760px)`) stacks the skills table and moves dates under titles; it is screen-only because an A4 print area is also narrower than 760px.
-- **Print:** the sheet becomes the A4 page (`@page { size: A4; margin: 14mm 17mm }`), in full color (`print-color-adjust: exact`) with the red (line 1) accents kept, at 9.6pt so the current data fits on two pages. Entry headers, locations, and section heads avoid page breaks after them; bullets avoid breaking inside.
+- **Screen:** an A4-width (`210mm`) white sheet on the site's paper background under the harmonized black (`--color-sign`) toolbar. `@media screen` frames `.sheet` with `1px solid #cbc8be`, a `3px solid var(--color-line-1)` top bar, and a subtle dual drop/offset shadow, followed by the centered mono `.sheet-foot` (`Formatted for exact 2-page A4 print · Synced from portfolio data`). Section heads are small red caps followed by a hairline rule. The mobile layout (`@media screen and (max-width: 760px)`) hides `.toolbar-meta`, removes side borders/shadow on `.sheet` (keeping the 3px red top bar), stacks the highlights/skills/education grids, and moves dates under titles; it is screen-only because an A4 print area is also narrower than 760px.
+- **Print:** `@page { size: A4; margin: 10.5mm 14.5mm 12mm 14.5mm }` with running 7.1pt mono `@bottom-left` (`"Jonathan Peris  ·  jonathanperis.dev"`) and `@bottom-right` (`counter(page) " / " counter(pages)`). Inside `@media print`, `.toolbar` and `.sheet-foot` are hidden, `.sheet` clears margins/padding/border/`box-shadow` and sets `Helvetica Neue, Helvetica, Arial, sans-serif` at `9pt` (`line-height: 1.38`) in full color (`print-color-adjust: exact`) with Line 1 red accents kept so the current data fits cleanly on two pages. Entry headers, locations, and section heads avoid page breaks after them; entries, highlights, projects, education, and bullets avoid breaking inside.
 
 ## Navigation
 
-- The SiteSign navigation (`Resume`) and the Customer Information "Timetable" row (`Resume`) link to `/resume/`, the HTML resume.
-- The resume page has a "Back to portfolio" link to `/`.
+- The SiteSign navigation (`Resume`), the Customer Information bottom action bar (`View Resume →`), the SiteFooter (`Resume`), and `/404/` Available Transfers (`Timetable / Resume`) link to `/resume/`, the HTML resume.
+- The resume page has a `← Back to portfolio` link to `/`.
 
 ## Downloadable PDF
 
-[`public/cv_jonathan_peris.pdf`](../public/cv_jonathan_peris.pdf), served at `/cv_jonathan_peris.pdf`, is a checked-in A4 print of `/resume/`. Since 2026-10-07 it replaces the older, separately written Google Docs CV (still in git history). The Customer Information "Timetable" row links to it as `PDF` (`cta_click` / `info_pdf`).
+[`public/cv_jonathan_peris.pdf`](../public/cv_jonathan_peris.pdf), served at `/cv_jonathan_peris.pdf`, is a checked-in A4 print of `/resume/`. Since 2026-10-07 it replaces the older, separately written Google Docs CV (still in git history). Customer Information links to it via the `Download PDF ↓` button (`cta_click` / `info_pdf`), the `/resume/` toolbar links to it via `Download PDF` (`cta_click` / `resume_download_pdf`), and `/404/` Available Transfers includes a direct `Download PDF CV` link.
 
 The build does not regenerate it. After changing `data.ts` resume content or `resume.astro`, rebuild, serve `out/`, and print the route with headless Chrome (real Node first on `PATH`, as for any build):
 
