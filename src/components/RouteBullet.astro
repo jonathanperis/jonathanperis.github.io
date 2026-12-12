@@ -3,18 +3,19 @@ import type { LineId } from "../lib/metro";
 
 interface Props {
   line: LineId;
-  /** Font size in px; the roundel scales with it. */
+  /** Font size in px; the roundel scales with it (minimum 13px for legibility). */
   size?: number;
   label?: string;
 }
 
 const { line, size, label } = Astro.props;
+const clampedSize = size !== undefined ? Math.max(13, size) : undefined;
 ---
 
 <span
   class="bullet"
   data-line={line}
-  style={size ? `font-size: ${size}px` : undefined}
+  style={clampedSize ? `font-size: ${clampedSize}px` : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : "true"}
   role={label ? "img" : undefined}>{line}</span>

@@ -1,25 +1,92 @@
 ---
 import { PROFILE } from "../lib/data";
+
+interface Props {
+  topHref?: string;
+}
+
+const { topHref = "#map" } = Astro.props;
+const konami = ["↑", "↑", "↓", "↓", "←", "→", "←", "→", "B", "A"];
 ---
 
 <footer class="site-footer">
   <span>Diagram not to scale. Line colors after the São Paulo Metrô.</span>
-  <span>Hidden service: ↑↑↓↓←→←→BA</span>
-  <span>© {new Date().getFullYear()} {PROFILE.name} · {PROFILE.address.locality}, SP</span>
+  <span class="konami">
+    Hidden service:
+    <span class="keys" aria-label="Up Up Down Down Left Right Left Right B A">
+      {konami.map((key) => <kbd>{key}</kbd>)}
+    </span>
+  </span>
+  <span class="footer-end">
+    <a href={topHref}>↑ Top</a>
+    <b class="dsep"> · </b>
+    <a href="/resume/">Resume</a>
+    <b class="dsep"> · </b>
+    <span>© {new Date().getFullYear()} {PROFILE.name} · {PROFILE.address.locality}, SP</span>
+  </span>
 </footer>
 
 <style>
   .site-footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 8px 20px;
+    gap: 10px 20px;
+    width: 100%;
     max-width: var(--max);
     margin: 28px auto 0;
     padding: 18px var(--pad) 26px;
-    border-top: 1px solid var(--color-hair);
+    border-top: var(--rule-major);
     color: var(--color-grey);
     font-family: var(--font-mono);
     font-size: 13px;
+  }
+  .konami {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .keys {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.45em;
+    padding: 1px 4px;
+    border: var(--rule-hair);
+    background: var(--color-paper-tint);
+    color: var(--color-ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .footer-end {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 0;
+  }
+  .footer-end a {
+    border-bottom: 1px solid transparent;
+    color: var(--color-ink);
+    font-weight: 600;
+    transition: border-color 0.15s ease;
+  }
+  .footer-end a:hover {
+    border-color: var(--color-ink);
+  }
+  @media (max-width: 640px) {
+    .site-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
   }
 </style>

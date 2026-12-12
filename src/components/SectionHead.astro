@@ -12,7 +12,7 @@ interface Props {
 const { id, title, note, line } = Astro.props;
 ---
 
-<div class="section-head">
+<div class="section-head" data-line={line}>
   {line ? <RouteBullet line={line} size={18} /> : <slot name="symbol" />}
   <h2 id={id}>{title}</h2>
   {note && <p>{note}</p>}
@@ -24,28 +24,35 @@ const { id, title, note, line } = Astro.props;
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 18px;
-    margin-top: 64px;
-    padding: 14px 22px 11px;
+    margin-top: var(--section-gap);
+    padding: 13px 22px;
+    border-left: 6px solid var(--line, #fff);
     background: var(--color-sign);
     color: #fff;
   }
   h2 {
+    padding-top: var(--overpass-cap-shift);
     font-size: 30px;
     font-weight: 800;
     letter-spacing: -0.01em;
     line-height: 1;
   }
   p {
-    color: #bdbdb8;
+    color: var(--color-sign-muted);
     font-family: var(--font-mono);
     font-size: 13px;
   }
   @media (max-width: 760px) {
     .section-head {
       grid-template-columns: auto 1fr;
-      padding: 12px 14px 9px;
+      gap: 4px 12px;
+      padding: 12px 14px;
     }
     h2 { font-size: 23px; }
-    p { display: none; }
+    p {
+      grid-column: 2 / -1;
+      font-size: 12px;
+      line-height: 1.35;
+    }
   }
 </style>
