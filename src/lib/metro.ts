@@ -101,7 +101,7 @@ export const STATIONS: Station[] = [
     roles: [role("Conecta Comercio e Serviços Ltda.", "May 2013")],
     lines: [1, 2],
     caption: "2013 · .NET line begins",
-    map: { at: [232, 560], dir: "E", span: [0, 1], label: { x: 216, y: 608 } },
+    map: { at: [232, 560], dir: "E", span: [0, 1], label: { x: 222, y: 610 } },
   },
   {
     id: "leroy-merlin",
@@ -119,7 +119,7 @@ export const STATIONS: Station[] = [
     roles: [role("UnitedHealth Group", "May 2017")],
     lines: [1, 2],
     caption: "2017 · 5A Attiva / Amil",
-    map: { at: [480, 440], dir: "E", span: [0, 1], label: { x: 500, y: 404, anchor: "end" } },
+    map: { at: [480, 440], dir: "E", span: [0, 1], label: { x: 500, y: 396, anchor: "end" } },
   },
   {
     id: "t-systems-brasil",
@@ -128,7 +128,7 @@ export const STATIONS: Station[] = [
     roles: [role("T-Systems do Brasil", "Dec 2019"), role("T-Systems do Brasil", "Sep 2018")],
     lines: [1, 2, 3],
     caption: "2018 — 2021 · Azure joins",
-    map: { at: [650, 440], dir: "E", span: [-1, 1], label: { x: 634, y: 488 } },
+    map: { at: [654, 440], dir: "E", span: [-1, 1], label: { x: 644, y: 490 } },
   },
   {
     id: "xp",
@@ -137,7 +137,7 @@ export const STATIONS: Station[] = [
     roles: [role("XP Inc.", "Jan 2021")],
     lines: [1, 2, 3, 4],
     caption: "2021 · Miami",
-    map: { at: [880, 320], dir: "E", span: [-2, 1], label: { x: 864, y: 368 } },
+    map: { at: [880, 320], dir: "E", span: [-2, 1], label: { x: 870, y: 370 } },
   },
   {
     id: "knowfully",
@@ -146,7 +146,7 @@ export const STATIONS: Station[] = [
     roles: [role("KnowFully Learning Group", "Jun 2021")],
     lines: [1, 2, 3, 4],
     caption: "2021 — 2023",
-    map: { at: [980, 320], dir: "E", span: [-2, 1], label: { x: 964, y: 368 } },
+    map: { at: [992, 320], dir: "E", span: [-2, 1], label: { x: 982, y: 370 } },
   },
   {
     id: "t-systems",
@@ -155,7 +155,7 @@ export const STATIONS: Station[] = [
     roles: [role("T-Systems do Brasil", "Feb 2023")],
     lines: [1, 2, 3],
     caption: "2023 · Principal .NET",
-    map: { at: [1100, 320], dir: "E", span: [-1, 1], label: { x: 1084, y: 368 } },
+    map: { at: [1112, 320], dir: "E", span: [-1, 1], label: { x: 1102, y: 370 } },
   },
   {
     id: "derivative-path",

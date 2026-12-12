@@ -2,29 +2,47 @@
 import RouteBullet from "../RouteBullet.astro";
 import SectionHead from "../SectionHead.astro";
 import { EDUCATION } from "../../lib/data";
-import { STATIONS, TERMINUS, stationPeriod, stationTags, type LineId } from "../../lib/metro";
+import { LINES, MAP_LINES, STATIONS, TERMINUS, stationPeriod, stationTags, type LineId } from "../../lib/metro";
 
-/** Lines drawn in the vertical strip, with their x offset in px (Azure left, Career centre, .NET right). */
-const STRIP: Array<{ line: LineId; x: number }> = [
-  { line: 3, x: 14 },
-  { line: 1, x: 30 },
-  { line: 2, x: 46 },
+/** Lines drawn in the vertical strip, matching the map bundle order (Architecture, Azure, Career, .NET). */
+const STRIP: Array<{ line: LineId; slot: number }> = [
+  { line: 4, slot: 0 },
+  { line: 3, slot: 1 },
+  { line: 1, slot: 2 },
+  { line: 2, slot: 3 },
 ];
 
 const newestFirst = [...STATIONS].reverse();
+
+// Span [newestIdx, oldestIdx] per line so pass-through lines (e.g. Line 4 across T-Systems 2023) remain continuous.
+const lineRanges = new Map<LineId, { newest: number; oldest: number }>();
+for (const { line } of STRIP) {
+  let newest = -1;
+  let oldest = -1;
+  newestFirst.forEach((station, idx) => {
+    if (!station.lines.includes(line)) return;
+    if (newest === -1) newest = idx;
+    oldest = idx;
+  });
+  if (newest !== -1) lineRanges.set(line, { newest, oldest });
+}
+
 const rows = newestFirst.map((station, i) => {
-  const older = newestFirst[i + 1];
-  const bars = STRIP.filter(({ line }) => station.lines.includes(line)).map((bar) => ({
-    ...bar,
-    // A line that the next-older station does not serve starts here, so its bar stops at the capsule.
-    startsHere: !older?.lines.includes(bar.line),
-  }));
-  const xs = bars.map((bar) => bar.x);
+  const bars = STRIP.flatMap((entry) => {
+    const range = lineRanges.get(entry.line);
+    if (!range || i < range.newest || i > range.oldest) return [];
+    return [{
+      ...entry,
+      topCap: i === range.newest,
+      bottomCap: i === range.oldest,
+    }];
+  });
+  const servedSlots = STRIP.filter(({ line }) => station.lines.includes(line)).map(({ slot }) => slot);
   const [from, to] = stationPeriod(station);
   return {
     station,
     bars,
-    capsule: { left: Math.min(...xs) - 4, width: Math.max(...xs) - Math.min(...xs) + 20 },
+    capsule: { min: Math.min(...servedSlots), max: Math.max(...servedSlots) },
     from,
     to: to === "Present" ? "present" : to,
     isNow: station === TERMINUS,
@@ -34,45 +52,147 @@ const rows = newestFirst.map((station, i) => {
 
 <section id="stations" class="page-section" aria-labelledby="stations-heading">
   <SectionHead id="stations-heading" title="Station Index" line={1} note="Newest first · tap a station on the map to jump here" />
-  <ol class="stations">
-    {rows.map(({ station, bars, capsule, from, to, isNow }) => (
-      <li id={`stn-${station.id}`} class:list={["stn", { now: isNow }]} data-lines={station.lines.join(" ")}>
-        <div class="yr">{from}<small>— {to}</small></div>
-        <div class="strip" aria-hidden="true">
-          {bars.map((bar) => <i data-line={bar.line} class:list={{ starts: bar.startsHere }} style={`left: ${bar.x}px`}></i>)}
-          <span class="cap" style={`left: ${capsule.left}px; width: ${capsule.width}px`}></span>
-        </div>
-        <div class="body">
-          {isNow && <span class="here">You are here</span>}
-          <p class="yrm">{from} — {to}</p>
-          <h3>{station.name}</h3>
-          {station.roles.map((role) => (
-            <>
-              <p class="role">
-                {role.title}
-                {station.roles.length > 1 && <span><b class="dsep">·</b>{role.period}</span>}
-                {role.location.split(" · ").map((part) => <span><b class="dsep">·</b>{part}</span>)}
-                {role.employment && <span><b class="dsep">·</b>{role.employment}</span>}
-              </p>
-              <p class="desc">{role.description}</p>
-            </>
-          ))}
-        </div>
-        <div class="side">
-          <div class="lines">
-            {station.lines.map((line) => <RouteBullet line={line} size={13} label={`Line ${line}`} />)}
-          </div>
-          <p class="via">{stationTags(station).join(" · ")}</p>
-        </div>
-      </li>
+
+  <!-- Pure-CSS active line filter ribbon; revealed when any #line-1..5 radio is checked. -->
+  <div class="filter-bar" role="status" aria-live="polite">
+    <span class="filter-label">Active line</span>
+    {MAP_LINES.map((id) => (
+      <span class="filter-pill" data-active-line={id}>
+        <RouteBullet line={id} size={13} />
+        <strong>Line {id} · {LINES[id].name}</strong>
+        <span class="filter-kind">{LINES[id].kind}</span>
+      </span>
     ))}
+    <label for="line-all" class="filter-reset">Show all lines ×</label>
+  </div>
+
+  <ol class="stations">
+    {rows.map(({ station, bars, capsule, from, to, isNow }) => {
+      const stationLines = station.lines.join(" ");
+      return (
+        <li id={`stn-${station.id}`} class:list={["stn", { now: isNow }]}>
+          <div class="yr" data-lines={stationLines}>{from}<small>— {to}</small></div>
+          <div class="strip" aria-hidden="true">
+            {bars.map((bar) => (
+              <i
+                data-line={bar.line}
+                data-lines={bar.line}
+                class:list={{ "top-cap": bar.topCap, "bottom-cap": bar.bottomCap }}
+                style={`--slot: ${bar.slot}`}
+              ></i>
+            ))}
+            <span
+              class="cap"
+              data-lines={stationLines}
+              style={`--min: ${capsule.min}; --max: ${capsule.max}`}
+            ></span>
+          </div>
+          <div class="body" data-lines={stationLines}>
+            <p class="yrm">{from} — {to}</p>
+            <div class="title-row">
+              <h3>{station.name}</h3>
+              {isNow && <span class="here"><span class="here-dot" aria-hidden="true"></span>You are here</span>}
+            </div>
+            {station.roles.map((role) => (
+              <div class="role-entry">
+                <p class="role">
+                  {role.title}
+                  {station.roles.length > 1 && <span><b class="dsep">·</b>{role.period}</span>}
+                  {role.location.split(" · ").map((part) => <span><b class="dsep">·</b>{part}</span>)}
+                  {role.employment && <span><b class="dsep">·</b>{role.employment}</span>}
+                </p>
+                <p class="desc">{role.description}</p>
+              </div>
+            ))}
+          </div>
+          <div class="side" data-lines={stationLines}>
+            <div class="lines">
+              {station.lines.map((line) => <RouteBullet line={line} size={13} label={`Line ${line}`} />)}
+            </div>
+            <p class="via">{stationTags(station).join(" · ")}</p>
+          </div>
+        </li>
+      );
+    })}
   </ol>
-  <p class="depot"><span class="k">Depot</span><span><b>{EDUCATION.institution.split(" — ")[0]}</b> — {EDUCATION.degree}, {EDUCATION.field}, {EDUCATION.period}</span></p>
+
+  <div class="depot">
+    <span class="k">Depot</span>
+    <span class="depot-track" aria-hidden="true"><span class="depot-sq"></span></span>
+    <p class="depot-info"><b>{EDUCATION.institution.split(" — ")[0]}</b> — {EDUCATION.degree}, {EDUCATION.field}, {EDUCATION.period}</p>
+    <a href="#map" class="map-back">↑ System map</a>
+  </div>
 </section>
 
 <style>
+  .filter-bar {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 10px 18px;
+    border-bottom: 2px solid var(--color-ink);
+    background: var(--color-paper-tint, #f3f1ea);
+    font-size: 13.5px;
+  }
+  .filter-label {
+    color: var(--color-grey);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .filter-pill {
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .filter-pill strong {
+    font-weight: 800;
+  }
+  .filter-kind {
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .filter-reset {
+    margin-left: auto;
+    padding: 4px 12px;
+    border: 2px solid var(--color-ink);
+    border-radius: 99px;
+    background: var(--color-card);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .filter-reset:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  :global(:root:has(#line-1:checked)) .filter-bar,
+  :global(:root:has(#line-2:checked)) .filter-bar,
+  :global(:root:has(#line-3:checked)) .filter-bar,
+  :global(:root:has(#line-4:checked)) .filter-bar,
+  :global(:root:has(#line-5:checked)) .filter-bar {
+    display: flex;
+  }
+  :global(:root:has(#line-1:checked)) .filter-pill[data-active-line="1"],
+  :global(:root:has(#line-2:checked)) .filter-pill[data-active-line="2"],
+  :global(:root:has(#line-3:checked)) .filter-pill[data-active-line="3"],
+  :global(:root:has(#line-4:checked)) .filter-pill[data-active-line="4"],
+  :global(:root:has(#line-5:checked)) .filter-pill[data-active-line="5"] {
+    display: inline-flex;
+  }
+
   .stations {
     list-style: none;
+    --strip-x0: 6px;
+    --strip-pitch: 16px;
+    --bar-w: 10px;
+    --cap-pad: 4px;
   }
   .stn {
     position: relative;
@@ -80,13 +200,22 @@ const rows = newestFirst.map((station, i) => {
     grid-template-columns: 150px 96px 1fr 260px;
     scroll-margin-top: 16px;
   }
-  /* Arriving from the map: the row flashes like a departure-board update. */
-  .stn:target .body,
-  .stn:target .side {
-    animation: arrive 1.6s ease-out;
+  /* Arriving from the map: persistent framing works under reduced motion; brief flash layers on when motion is allowed. */
+  .stn:target {
+    box-shadow: inset 4px 0 0 var(--color-ink);
+    background: var(--color-paper-tint, #f3f1ea);
+  }
+  .stn:target .strip .cap {
+    background: var(--color-highlight, #ffd94d);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stn:target .body,
+    .stn:target .side {
+      animation: arrive 1.6s ease-out;
+    }
   }
   @keyframes arrive {
-    from { background: #ffd94d; }
+    from { background: var(--color-highlight, #ffd94d); }
   }
   .yr {
     padding: 21px 22px 0 0;
@@ -106,40 +235,50 @@ const rows = newestFirst.map((station, i) => {
     position: relative;
   }
   .strip i {
+    --dim: 0.16;
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 12px;
+    left: calc(var(--strip-x0) + var(--slot) * var(--strip-pitch));
+    width: var(--bar-w);
     background: var(--line);
   }
-  .strip i.starts {
+  .strip i.top-cap {
+    top: 29px;
+  }
+  .strip i.bottom-cap {
     bottom: auto;
-    height: 30px;
+    height: 29px;
   }
-  .stn:first-child .strip i {
-    top: 30px;
-  }
-  .stn:first-child .strip i.starts {
+  .strip i.top-cap.bottom-cap {
     height: 0;
   }
   .strip .cap {
     position: absolute;
     top: 20px;
-    height: 19px;
-    border: 3.5px solid var(--color-ink);
-    border-radius: 10px;
+    left: calc(var(--strip-x0) + var(--min) * var(--strip-pitch) - var(--cap-pad));
+    width: calc((var(--max) - var(--min)) * var(--strip-pitch) + var(--bar-w) + 2 * var(--cap-pad));
+    height: 18px;
+    border: 3px solid var(--color-ink);
+    border-radius: 9px;
     background: #fff;
   }
   .body {
     padding: 15px 0 17px 6px;
     border-bottom: 1px solid var(--color-hair);
   }
-  .stn:first-child .body {
-    padding-top: 10px;
+  .now .body {
+    padding-top: 12px;
   }
   .stn:last-child .body,
   .stn:last-child .side {
     border-bottom: 0;
+  }
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
   }
   h3 {
     font-size: 24px;
@@ -151,15 +290,29 @@ const rows = newestFirst.map((station, i) => {
     font-size: 31px;
   }
   .here {
-    display: inline-block;
-    margin: 4px 0 6px;
-    padding: 4px 8px 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px 2px;
     background: var(--color-ink);
     color: #fff;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.16em;
     text-transform: uppercase;
+  }
+  .here-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    margin-top: -2px;
+    border-radius: 50%;
+    background: var(--color-line-1);
+  }
+  .role-entry + .role-entry {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--color-hair);
   }
   .role {
     margin-top: 6px;
@@ -173,7 +326,7 @@ const rows = newestFirst.map((station, i) => {
   .desc {
     max-width: 780px;
     margin-top: 4px;
-    color: #2a2a28;
+    color: var(--color-ink-soft, #2a2a28);
     font-size: 15.5px;
     line-height: 1.45;
   }
@@ -202,8 +355,12 @@ const rows = newestFirst.map((station, i) => {
     line-height: 1.6;
   }
   .depot {
+    --strip-x0: 6px;
+    --strip-pitch: 16px;
+    --bar-w: 10px;
     display: grid;
-    grid-template-columns: 246px 1fr;
+    grid-template-columns: 150px 96px 1fr auto;
+    align-items: baseline;
     padding: 12px 0;
     border-top: 2px solid var(--color-ink);
     font-size: 15px;
@@ -215,27 +372,105 @@ const rows = newestFirst.map((station, i) => {
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
+  .depot-track {
+    position: relative;
+    align-self: stretch;
+  }
+  .depot-sq {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--strip-x0) + 2 * var(--strip-pitch) + var(--bar-w) / 2 - 6px);
+    width: 12px;
+    height: 12px;
+    transform: translateY(-50%);
+    border: 2.5px solid var(--color-ink);
+    background: #fff;
+  }
+  .depot-sq::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: var(--color-ink);
+  }
+  .depot-info {
+    padding-left: 6px;
+  }
   .depot b {
     font-weight: 800;
   }
-  @media (max-width: 760px) {
+  .map-back {
+    padding-left: 16px;
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .map-back:hover,
+  .map-back:focus-visible {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  /* ── Tablet: prevent the 4-column grid from crushing .body between 761px and 1024px ── */
+  @media (max-width: 1024px) {
     .stn {
-      grid-template-columns: 62px 1fr;
+      grid-template-columns: 120px 84px 1fr;
+    }
+    .yr {
+      padding-right: 14px;
+      font-size: 13px;
+    }
+    .strip {
+      grid-row: 1 / 3;
+    }
+    .body {
+      padding: 15px 0 10px 6px;
+      border-bottom: 0;
+    }
+    .side {
+      grid-column: 3;
+      padding: 0 0 18px 6px;
+    }
+    .depot {
+      grid-template-columns: 120px 84px 1fr auto;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .filter-bar {
+      padding: 10px 12px;
+    }
+    .filter-kind {
+      display: none;
+    }
+    .stations {
+      --strip-x0: 8px;
+      --strip-pitch: 13px;
+      --bar-w: 8px;
+      --cap-pad: 3px;
+    }
+    .stn {
+      grid-template-columns: 64px 1fr;
     }
     .yr {
       display: none;
     }
     .strip {
       grid-row: 1 / 3;
-      margin-left: -8px;
     }
-    .body {
-      padding: 20px 0 14px 4px;
+    .body,
+    .now .body {
+      padding: 18px 0 10px 4px;
       border-bottom: 0;
     }
     .side {
       grid-column: 2;
-      padding: 0 0 22px 4px;
+      padding: 0 0 20px 4px;
     }
     .yrm {
       display: block;
@@ -243,8 +478,25 @@ const rows = newestFirst.map((station, i) => {
     h3 { font-size: 23px; }
     .now h3 { font-size: 27px; }
     .depot {
-      grid-template-columns: 1fr;
-      gap: 4px;
+      --strip-x0: 8px;
+      --strip-pitch: 13px;
+      --bar-w: 8px;
+      grid-template-columns: 64px 1fr;
+      gap: 4px 0;
+    }
+    .depot-track {
+      grid-column: 1;
+      grid-row: 1 / 4;
+    }
+    .depot .k,
+    .depot-info {
+      grid-column: 2;
+      padding-left: 4px;
+    }
+    .map-back {
+      grid-column: 2;
+      justify-self: start;
+      padding: 4px 0 0 4px;
     }
   }
 </style>
