@@ -74,7 +74,7 @@ export const STATIONS: Station[] = [
     roles: [role("Governo do Estado de São Paulo", "Jun 2008")],
     lines: [1],
     caption: "2008 — 2010",
-    map: { at: [96, 400], dir: "E", span: [0, 0], label: { x: 118, y: 394 } },
+    map: { at: [96, 396], dir: "E", span: [0, 0], label: { x: 118, y: 390 } },
   },
   {
     id: "prepara",
@@ -83,7 +83,7 @@ export const STATIONS: Station[] = [
     roles: [role("Prepara Cursos Profissionalizantes", "Jan 2011")],
     lines: [1],
     caption: "2011 · E-learning",
-    map: { at: [96, 458], dir: "E", span: [0, 0], label: { x: 118, y: 452 } },
+    map: { at: [96, 442], dir: "E", span: [0, 0], label: { x: 118, y: 436 } },
   },
   {
     id: "sabesp",
@@ -110,7 +110,7 @@ export const STATIONS: Station[] = [
     roles: [role("Leroy Merlin", "Oct 2015")],
     lines: [1, 2],
     caption: "2015 · via SONDA",
-    map: { at: [360, 500], dir: "NE", span: [0, 1], label: { x: 338, y: 476, anchor: "end" } },
+    map: { at: [374, 486], dir: "NE", span: [0, 1], label: { x: 348, y: 472, anchor: "end" } },
   },
   {
     id: "unitedhealth",

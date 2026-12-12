@@ -137,7 +137,7 @@ Light line colors (4, 6, 7, 8) carry ink numerals for contrast. Dark signage sur
 ## Accessibility notes
 
 - Landmarks and skip navigation: signage `.skip-link` jumps straight to `#main-content` on `/`, `/resume/`, and `/404/`; header nav labeled "Primary navigation" ("Recovery navigation" on `/404/`), `<main id="main-content">`, and each section labeled by its `SectionHead` heading.
-- Single canonical radio labels: legend `<label for="line-N">` carries the accessible name for each line filter radio; SiteSign duplicate `<label for="line-N">` elements carry `aria-hidden="true"` directly (with `title` moved onto an inner `<span>`) so W3C AccName ignores them and assistive tech does not concatenate duplicate labels.
+- Single canonical radio labels: `#line-all` and `#line-1`…`#line-5` carry explicit `aria-label` attributes (`"All lines"`, `"Line N: <Name>"`) so browsers never concatenate duplicate `<label for="line-...">` controls across `SiteSign`, the map legend, and the Station Index reset button, while `SiteSign` duplicate labels also carry `aria-hidden="true"` (with `title` moved onto an inner `<span>`).
 - The map SVG is `role="group"` with a route label; decorative paths, ticks, chevrons, the train, the legend key, and the compass are `aria-hidden`. Each station and repo stop is a link with an `aria-label`, an expanded transparent hit target (`r=18` / capsule +20×16), and a `:focus-visible` `.focus-halo`.
 - Connections board and ledger links carry contextual `aria-label`s (`Live site for <repo>`, `Source repository for <repo>`, `Homepage for <repo>`).
 - Roundels enforce a 13px font-size floor, use ink numerals on light lines (4, 6, 7, 8), and remain decorative unless given a `label`.

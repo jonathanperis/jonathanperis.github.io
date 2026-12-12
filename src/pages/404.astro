@@ -89,7 +89,7 @@ const transfers: Array<{
           <text x="404" y="99" text-anchor="middle" class="stn-cap">Terminus · now</text>
 
           <!-- Buffer stop caption -->
-          <text x="622" y="80" text-anchor="middle" class="stn-nm eol">404 · END OF LINE</text>
+          <text x="622" y="80" text-anchor="middle" class="stn-nm eol">404 <tspan class="eol-dot">·</tspan> END OF LINE</text>
           <text x="622" y="99" text-anchor="middle" class="stn-cap">Unmapped station</text>
         </svg>
       </figure>
@@ -278,6 +278,10 @@ const transfers: Array<{
   .stn-nm.eol {
     font-size: 13.5px;
     letter-spacing: 0.08em;
+  }
+  .eol-dot {
+    font-family: var(--font-mono);
+    font-weight: 700;
   }
   .stn-cap {
     fill: var(--color-grey);
