@@ -2,11 +2,61 @@
 import SectionHead from "../SectionHead.astro";
 import { AVAILABILITY, PROFILE, SOCIALS } from "../../lib/data";
 
-const contacts = [
-  { label: "Email", value: PROFILE.email, href: `mailto:${PROFILE.email}`, event: "cta_click", track: "info_email" },
-  // social_click keeps the GA4 event name the previous footer icons reported.
-  ...SOCIALS.map((social) => ({ label: social.label, value: social.handle, href: social.href, event: "social_click", track: social.label })),
+type ContactChannel = {
+  label: string;
+  value: string;
+  href: string;
+  event: string;
+  track: string;
+  icon: string;
+  vb: string;
+};
+
+const EMAIL_ICON = {
+  icon: "M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5zm2.4.5L12 11.2 19.6 5.5H4.4zM20 7.7l-7.4 5.55a1 1 0 0 1-1.2 0L4 7.7V19h16V7.7z",
+  vb: "0 0 24 24",
+};
+
+const socialByLabel = new Map(SOCIALS.map((social) => [social.label, social]));
+const toChannel = (label: string): ContactChannel | undefined => {
+  const social = socialByLabel.get(label);
+  if (!social) return undefined;
+  return {
+    label: social.label,
+    value: social.handle,
+    href: social.href,
+    event: "social_click",
+    track: social.label,
+    icon: social.icon,
+    vb: social.vb,
+  };
+};
+
+const primaryLabels = new Set(["LinkedIn", "GitHub"]);
+const primaryChannels: ContactChannel[] = [
+  {
+    label: "Email",
+    value: PROFILE.email,
+    href: `mailto:${PROFILE.email}`,
+    event: "cta_click",
+    track: "info_email",
+    ...EMAIL_ICON,
+  },
+  ...(["LinkedIn", "GitHub"].map(toChannel).filter((c): c is ContactChannel => !!c)),
 ];
+
+// social_click keeps the GA4 event name the previous footer icons reported.
+const secondaryChannels: ContactChannel[] = SOCIALS
+  .filter((social) => !primaryLabels.has(social.label))
+  .map((social) => ({
+    label: social.label,
+    value: social.handle,
+    href: social.href,
+    event: "social_click",
+    track: social.label,
+    icon: social.icon,
+    vb: social.vb,
+  }));
 ---
 
 <section id="info" class="page-section" aria-labelledby="info-heading">
@@ -16,36 +66,64 @@ const contacts = [
   <div class="info">
     <div class="board">
       <p class="k"><i aria-hidden="true"></i>Now boarding</p>
-      <h3>{AVAILABILITY.full}</h3>
-      <p>Backend architecture, .NET, C#, and Azure, for fintech and beyond. Working remotely with US-based companies from Brazil for the past 5+ years, based in {PROFILE.address.locality} on the São Paulo coast.</p>
+      <h3>{AVAILABILITY.short}</h3>
+      <p>Select backend architecture consulting and remote roles — especially in FinTech and enterprise environments. Focused on .NET, C#, and Azure; working remotely with US-based companies from Brazil for the past 5+ years, based in {PROFILE.address.locality} on the São Paulo coast.</p>
       <dl>
         <dt>Based</dt><dd>{PROFILE.location}</dd>
         <dt>Works</dt><dd>Remote, with US teams</dd>
-        <dt>Timetable</dt>
-        <dd>
-          <a href="/resume/" data-track-event="cta_click" data-track-label="info_resume">Resume</a>
-          <span class="dsep">·</span>
-          <a href="/cv_jonathan_peris.pdf" data-track-event="cta_click" data-track-label="info_pdf">PDF</a>
-        </dd>
       </dl>
+      <div class="actions">
+        <a class="btn btn-primary" href="/resume/" data-track-event="cta_click" data-track-label="info_resume">
+          View Resume <span aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn-secondary" href="/cv_jonathan_peris.pdf" download="Jonathan-Peris-Resume.pdf" data-track-event="cta_click" data-track-label="info_pdf">
+          Download PDF <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </div>
-    <ul>
-      {contacts.map((contact) => (
-        <li>
-          <a
-            href={contact.href}
-            target={contact.href.startsWith("http") ? "_blank" : undefined}
-            rel={contact.href.startsWith("http") ? "noreferrer noopener" : undefined}
-            data-track-event={contact.event}
-            data-track-label={contact.track}
-          >
-            <span class="lbl">{contact.label}</span>
-            <span class="v">{contact.value}</span>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M10 4l6 6-6 6" /></svg>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div class="channels">
+      <p class="chan-head">Primary channels</p>
+      <ul class="primary-list">
+        {primaryChannels.map((contact) => (
+          <li>
+            <a
+              href={contact.href}
+              target={contact.href.startsWith("http") ? "_blank" : undefined}
+              rel={contact.href.startsWith("http") ? "noreferrer noopener" : undefined}
+              data-track-event={contact.event}
+              data-track-label={contact.track}
+            >
+              <span class="lbl">
+                <svg class="chan-icon" viewBox={contact.vb} aria-hidden="true"><path d={contact.icon} /></svg>
+                {contact.label}
+              </span>
+              <span class="v">{contact.value}</span>
+              <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M10 4l6 6-6 6" /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="chan-head elsewhere-head">Elsewhere</p>
+      <ul class="elsewhere">
+        {secondaryChannels.map((contact) => (
+          <li>
+            <a
+              href={contact.href}
+              target="_blank"
+              rel="noreferrer noopener"
+              data-track-event={contact.event}
+              data-track-label={contact.track}
+            >
+              <span class="lbl">
+                <svg class="chan-icon" viewBox={contact.vb} aria-hidden="true"><path d={contact.icon} /></svg>
+                {contact.label}
+              </span>
+              <span class="v">{contact.value}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -71,6 +149,8 @@ const contacts = [
     border-top: 0;
   }
   .board {
+    display: flex;
+    flex-direction: column;
     padding: 28px 34px;
     border-right: 3px solid var(--color-ink);
     background: var(--color-card);
@@ -92,22 +172,23 @@ const contacts = [
   }
   h3 {
     margin-top: 14px;
-    font-size: 44px;
+    font-size: clamp(28px, 2.8vw, 38px);
     font-weight: 900;
     letter-spacing: -0.02em;
-    line-height: 1.02;
+    line-height: 1.05;
   }
   .board > p:not(.k) {
     max-width: 520px;
     margin-top: 14px;
-    font-size: 17px;
+    color: #2a2a28;
+    font-size: 16.5px;
     line-height: 1.5;
   }
   dl {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 6px 18px;
-    margin-top: 26px;
+    margin-top: 22px;
     padding-top: 16px;
     border-top: 1px solid var(--color-hair);
     font-size: 15px;
@@ -119,58 +200,161 @@ const contacts = [
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
-  dd a {
-    border-bottom: 2px solid var(--color-ink);
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px 9px;
+    border: 2px solid var(--color-ink);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-primary {
+    border-color: var(--color-line-1);
+    background: var(--color-line-1);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .btn-secondary:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .channels {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-paper);
+  }
+  .chan-head {
+    padding: 10px 26px 8px;
+    border-bottom: 1px solid var(--color-hair);
+    background: var(--color-paper-tint, #f3f1ea);
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 11px;
     font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .elsewhere-head {
+    border-top: 2px solid var(--color-ink);
   }
   ul {
     list-style: none;
   }
-  li a {
+  .primary-list li a {
     display: grid;
-    grid-template-columns: 120px 1fr 26px;
+    grid-template-columns: 126px 1fr 22px;
     align-items: center;
-    padding: 16px 30px 13px;
+    gap: 10px;
+    padding: 18px 26px 16px;
     border-bottom: 1px solid var(--color-ink);
-    font-size: 18px;
+    background: var(--color-card);
+    font-size: 17px;
     font-weight: 700;
     transition: background 0.15s ease, color 0.15s ease;
   }
-  li:last-child a {
+  .primary-list li:last-child a {
     border-bottom: 0;
   }
   .lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
     color: var(--color-grey);
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
+  .chan-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
   .v {
     font-family: var(--font-mono);
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
     overflow-wrap: anywhere;
   }
-  li svg {
-    width: 20px;
-    height: 20px;
+  .arrow {
+    width: 18px;
+    height: 18px;
     fill: none;
     stroke: currentColor;
     stroke-width: 3;
     stroke-linecap: square;
     transition: transform 0.15s ease;
   }
+  .elsewhere {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+  }
+  .elsewhere li {
+    display: flex;
+    border-right: 1px solid var(--color-hair);
+    border-bottom: 1px solid var(--color-hair);
+  }
+  .elsewhere li:nth-child(2n) {
+    border-right: 0;
+  }
+  .elsewhere li:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+  .elsewhere li a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    padding: 14px 20px;
+    background: var(--color-paper);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .elsewhere .v {
+    font-size: 13.5px;
+    color: var(--color-ink);
+  }
   li a:hover,
   li a:focus-visible {
     background: var(--color-sign);
     color: #fff;
   }
+  li a:focus-visible {
+    position: relative;
+    z-index: 1;
+  }
   li a:hover .lbl,
   li a:focus-visible .lbl {
     color: #cfcfca;
   }
-  li a:hover svg {
+  .elsewhere li a:hover .v,
+  .elsewhere li a:focus-visible .v {
+    color: #fff;
+  }
+  li a:hover .arrow {
     transform: translateX(4px);
   }
   @media (max-width: 900px) {
@@ -182,21 +366,33 @@ const contacts = [
       border-right: 0;
       border-bottom: 3px solid var(--color-ink);
     }
-    h3 {
-      font-size: 32px;
+    .chan-head {
+      padding: 10px 18px 8px;
     }
-    li a {
+    .primary-list li a {
       grid-template-columns: 1fr 22px;
-      gap: 2px 10px;
-      padding: 14px 18px 12px;
+      gap: 4px 10px;
+      padding: 15px 18px 13px;
     }
-    .v {
+    .primary-list .v {
       grid-column: 1;
       font-size: 15px;
     }
-    li svg {
+    .primary-list .arrow {
       grid-column: 2;
       grid-row: 1 / 3;
+    }
+  }
+  @media (max-width: 520px) {
+    .elsewhere {
+      grid-template-columns: 1fr;
+    }
+    .elsewhere li {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-hair);
+    }
+    .elsewhere li:last-child {
+      border-bottom: 0;
     }
   }
 </style>

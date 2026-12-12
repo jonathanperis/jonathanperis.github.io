@@ -2,63 +2,135 @@
 import RouteBullet from "../RouteBullet.astro";
 import SectionHead from "../SectionHead.astro";
 import { EXPLORING_LANGUAGES, SKILLS } from "../../lib/data";
-import { GUIDE_LINES, interchangesFor } from "../../lib/metro";
+import { GUIDE_LINES, interchangesFor, type LineId } from "../../lib/metro";
 
 const exploring = new Set<string>(EXPLORING_LANGUAGES);
+const trunkIds = new Set<LineId>([2, 3, 4]);
+const wideIds = new Set<LineId>([2, 6]);
 
-const guides = GUIDE_LINES.map((line) => ({
-  line,
-  interchanges: interchangesFor(line),
-  stops: line.skills
-    ? [...SKILLS[line.skills], ...(line.skills === "languages" ? EXPLORING_LANGUAGES : [])]
-    : [],
-}));
+const guides = GUIDE_LINES.map((line) => {
+  const coreStops = line.skills ? [...SKILLS[line.skills]] : [];
+  const expStops = line.skills === "languages" ? [...EXPLORING_LANGUAGES] : [];
+  return {
+    line,
+    interchanges: interchangesFor(line),
+    stops: [...coreStops, ...expStops],
+    coreCount: coreStops.length,
+    expCount: expStops.length,
+    wide: wideIds.has(line.id),
+    onMap: trunkIds.has(line.id),
+  };
+});
+
+const tiers = [
+  {
+    id: "trunk",
+    label: "Trunk lines",
+    note: "on map",
+    items: guides.filter((g) => g.onMap),
+  },
+  {
+    id: "branch",
+    label: "Branch lines",
+    note: "guide only",
+    items: guides.filter((g) => !g.onMap),
+  },
+];
 ---
 
 <section id="lines" class="page-section" aria-labelledby="lines-heading">
   <SectionHead id="lines-heading" title="Line Guide" line={2} note="Skills by line · a ring marks an interchange between lines" />
-  <div class="guides">
-    {guides.map(({ line, interchanges, stops }) => (
-      <div class="guide" data-line={line.id}>
-        <h3><RouteBullet line={line.id} size={20} />{line.name} Line<small>{line.kind}</small></h3>
-        <ol class="track">
-          {stops.map((skill) => {
-            const change = interchanges.get(skill);
-            return (
-              <li class:list={["stop", { x: change }]}>
-                <span class="t">
-                  {skill}
-                  {change && <span class="xn">change for {change.join(", ")}</span>}
-                  {!change && exploring.has(skill) && <span class="xn">exploring</span>}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+  <div class="tiers">
+    {tiers.map((tier) => (
+      <div class:list={["tier", tier.id]}>
+        <p class="tier-head">
+          <span>{tier.label}</span>
+          <b class="dsep" aria-hidden="true">·</b>
+          <span class="tier-note">{tier.note}</span>
+        </p>
+        <div class="guides">
+          {tier.items.map(({ line, interchanges, stops, coreCount, expCount, wide, onMap }) => (
+            <div class:list={["guide", { wide }]} data-line={line.id}>
+              <div class="guide-head">
+                <h3><RouteBullet line={line.id} size={20} />{line.name} Line<small>{line.kind}</small></h3>
+                {onMap && <a href="#map" class="map-ref">On map <span aria-hidden="true">↑</span></a>}
+              </div>
+              <ol
+                class:list={["track", { "has-exp": expCount > 0 }]}
+                style={expCount > 0 ? `--core-pct: ${(coreCount / stops.length) * 100}%` : undefined}
+              >
+                {stops.map((skill) => {
+                  const change = interchanges.get(skill);
+                  const isExp = !change && exploring.has(skill);
+                  return (
+                    <li class:list={["stop", { x: change, exp: isExp }]}>
+                      <span class="t">
+                        {skill}
+                        {change && (
+                          <span class="xn">
+                            change for {change.map((id) => <RouteBullet line={id} size={13} label={`Line ${id}`} />)}
+                          </span>
+                        )}
+                        {isExp && <span class="xn">exploring</span>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
+        </div>
       </div>
     ))}
   </div>
 </section>
 
 <style>
+  .tiers {
+    border-bottom: 2px solid var(--color-ink);
+  }
+  .tier.branch {
+    border-top: 2px solid var(--color-ink);
+  }
+  .tier-head {
+    display: flex;
+    align-items: center;
+    padding: 12px 0 8px;
+    border-bottom: 1px solid var(--color-hair);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .tier-note {
+    color: var(--color-grey);
+    font-weight: 500;
+  }
   .guides {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 56px;
-    border-bottom: 2px solid var(--color-ink);
   }
   .guide {
-    padding-bottom: 16px;
+    padding-bottom: 18px;
+  }
+  .guide.wide {
+    grid-column: 1 / -1;
     border-bottom: 1px solid var(--color-hair);
   }
-  .guide:nth-last-child(-n + 2) {
-    border-bottom: 0;
+  .guide-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 16px;
   }
   h3 {
     display: flex;
     align-items: baseline;
+    flex-wrap: wrap;
     gap: 10px;
-    padding-top: 16px;
     font-size: 20px;
     font-weight: 800;
     line-height: 1.05;
@@ -71,6 +143,21 @@ const guides = GUIDE_LINES.map((line) => ({
     font-family: var(--font-mono);
     font-size: 12.5px;
     font-weight: 500;
+  }
+  .map-ref {
+    flex: none;
+    border-bottom: 1px solid var(--color-hair);
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .map-ref:hover {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
   }
   .track {
     position: relative;
@@ -88,6 +175,14 @@ const guides = GUIDE_LINES.map((line) => ({
     height: 12px;
     background: var(--line);
   }
+  .track.has-exp::before {
+    right: auto;
+    width: var(--core-pct);
+  }
+  .guide[data-line="6"] .track::before,
+  .guide[data-line="7"] .track::before {
+    box-shadow: inset 0 1px 0 rgb(21 21 21 / 0.2), inset 0 -1px 0 rgb(21 21 21 / 0.2);
+  }
   .track::after {
     content: "";
     position: absolute;
@@ -96,6 +191,10 @@ const guides = GUIDE_LINES.map((line) => ({
     width: 4px;
     height: 24px;
     background: var(--line);
+  }
+  .track.has-exp::after {
+    width: 3px;
+    background: var(--color-ink);
   }
   .stop {
     position: relative;
@@ -115,6 +214,7 @@ const guides = GUIDE_LINES.map((line) => ({
     background: var(--line);
   }
   .stop.x::before {
+    z-index: 1;
     top: 3px;
     left: 9px;
     width: 22px;
@@ -123,43 +223,81 @@ const guides = GUIDE_LINES.map((line) => ({
     border-radius: 11px;
     background: #fff;
   }
+  .stop.exp::after {
+    content: "";
+    position: absolute;
+    top: 13px;
+    left: 0;
+    right: 0;
+    height: 10px;
+    border-top: 1px dashed rgb(21 21 21 / 0.45);
+    border-bottom: 1px dashed rgb(21 21 21 / 0.45);
+    background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 16px);
+  }
+  .stop.exp::before {
+    z-index: 1;
+    top: 11px;
+    left: 14px;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-paper);
+  }
   .t {
     display: block;
     padding-left: 12px;
   }
   .xn {
-    display: block;
-    margin-top: 2px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
     color: var(--color-grey);
     font-family: var(--font-mono);
     font-size: 11.5px;
     font-weight: 500;
+    line-height: 1.2;
   }
-  @media (max-width: 760px) {
+  .t > .xn {
+    display: flex;
+  }
+  @media (max-width: 960px) {
     .guides {
       grid-template-columns: 1fr;
     }
-    .guide:nth-last-child(2) {
+    .guide {
       border-bottom: 1px solid var(--color-hair);
     }
-    h3 {
+    .guide:last-child {
+      border-bottom: 0;
+    }
+    .guide-head {
       flex-wrap: wrap;
-      padding-top: 22px;
+      padding-top: 20px;
     }
     .track {
       flex-wrap: wrap;
-      gap: 8px 16px;
-      padding: 10px 0 4px 44px;
+      gap: 10px 18px;
+      padding: 10px 0 4px 42px;
     }
-    .track::before {
+    .track::before,
+    .track.has-exp::before {
       top: 0;
       bottom: 0;
       left: 10px;
+      right: auto;
       width: 12px;
       height: auto;
     }
+    .guide[data-line="6"] .track::before,
+    .guide[data-line="7"] .track::before {
+      box-shadow: inset 1px 0 0 rgb(21 21 21 / 0.2), inset -1px 0 0 rgb(21 21 21 / 0.2);
+    }
     .track::after,
-    .stop::before {
+    .stop::before,
+    .stop.exp::after {
       display: none;
     }
     .stop {
@@ -169,9 +307,11 @@ const guides = GUIDE_LINES.map((line) => ({
     .t {
       padding-left: 0;
     }
-    .stop.x .t {
-      display: flex;
+    .stop.x .t,
+    .stop.exp .t {
+      display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
     }
     .stop.x .t::before {
@@ -183,8 +323,17 @@ const guides = GUIDE_LINES.map((line) => ({
       border-radius: 7px;
       background: #fff;
     }
-    .xn {
-      display: inline;
+    .stop.exp .t::before {
+      content: "";
+      order: -1;
+      width: 11px;
+      height: 11px;
+      border: 2.5px solid var(--color-ink);
+      border-radius: 50%;
+      background: var(--color-paper);
+    }
+    .t > .xn {
+      display: inline-flex;
       margin: 0 0 0 2px;
     }
   }
