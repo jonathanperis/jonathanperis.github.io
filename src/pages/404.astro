@@ -1,19 +1,415 @@
 ---
-import RootLayout from '../layouts/RootLayout.astro';
-import { PROFILE } from '../lib/data';
+import RootLayout from "../layouts/RootLayout.astro";
+import RouteBullet from "../components/RouteBullet.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { PROFILE } from "../lib/data";
+import { TERMINUS, type LineId } from "../lib/metro";
+
+const transfers: Array<{
+  href: string;
+  label: string;
+  note: string;
+  line?: LineId;
+  arrow: "right" | "down";
+}> = [
+  { href: "/", label: "Career Metro Map", note: "System map & full timeline", line: 1, arrow: "right" },
+  { href: "/resume/", label: "Timetable / Resume", note: "Print-ready A4 resume", line: 2, arrow: "right" },
+  { href: "/cv_jonathan_peris.pdf", label: "Download PDF CV", note: "Direct A4 PDF copy", line: 5, arrow: "down" },
+  { href: "/#info", label: "Customer Information", note: "Availability & contact channels", arrow: "right" },
+];
 ---
 
 <RootLayout
-  title={`Page not found — ${PROFILE.name}`}
-  description={`This page does not exist. Go back to the portfolio of ${PROFILE.name}.`}
+  title={`404 · Station Not Found — ${PROFILE.name}`}
+  description={`No trains call at this address. Return to the portfolio or resume of ${PROFILE.name}.`}
   page="none"
   noindex
 >
-  <main class="mx-auto max-w-xl px-6 py-24">
-    <h1 class="text-3xl font-bold">Page not found</h1>
-    <p class="mt-4">
-      There is no page at this address. The <a href="/" class="underline">portfolio</a> and the
-      <a href="/resume/" class="underline">resume</a> are the two routes on this site.
-    </p>
-  </main>
+  <div class="page-404">
+    <header id="top" class="sign sign-404">
+      <div class="sign-404-inner">
+        <a href="/" class="brand">{PROFILE.name}</a>
+        <nav aria-label="Recovery navigation">
+          <a href="/">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H5M10 4l-6 6 6 6" /></svg>System map
+          </a>
+          <a href="/resume/" class="nav-resume">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M10 4l6 6-6 6" /></svg>Resume
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="advisory" role="status">
+      <div class="advisory-inner">
+        <svg class="warn" viewBox="0 0 28 25" aria-hidden="true">
+          <path d="M14 2 L26 23 H2 Z" fill="#FFC20E" stroke="#151515" stroke-width="2.4" stroke-linejoin="round" />
+          <path d="M14 9v7" stroke="#151515" stroke-width="3" />
+          <circle cx="14" cy="19.6" r="1.7" fill="#151515" />
+        </svg>
+        <div class="advisory-copy">
+          <p class="advisory-title">404<b class="dsep"> · </b>Station not found</p>
+          <p class="advisory-sub">No trains call at this address — end of the line.</p>
+        </div>
+      </div>
+    </div>
+
+    <main id="main-content" class="e404-main">
+      <div class="code-lockup">
+        <h1>404</h1>
+        <RouteBullet line={1} size={32} label="Line 1: Career" />
+      </div>
+
+      <figure class="diagram">
+        <svg
+          viewBox="0 0 760 124"
+          role="img"
+          aria-label={`Line 1 diagram running past ${PROFILE.address.locality} and ${TERMINUS.short} into a dashed spur terminating at a 404 end-of-line rail buffer`}
+        >
+          <!-- Solid Career line approaching terminus -->
+          <line x1="0" y1="44" x2="404" y2="44" stroke="var(--color-line-1)" stroke-width="12" />
+          <!-- Dashed unbuilt spur beyond terminus -->
+          <line x1="418" y1="44" x2="612" y2="44" stroke="var(--color-line-1)" stroke-width="10" stroke-dasharray="14 10" />
+
+          <!-- Rail buffer stop (T-bumper) -->
+          <g aria-hidden="true">
+            <rect x="612" y="25" width="6" height="38" fill="var(--color-ink)" />
+            <rect x="618" y="25" width="7" height="38" fill="var(--color-line-1)" />
+            <rect x="625" y="25" width="6" height="38" fill="var(--color-ink)" />
+          </g>
+
+          <!-- Origin stop: Itanhaém -->
+          <circle cx="152" cy="44" r="10" class="stn-node" />
+          <text x="152" y="80" text-anchor="middle" class="stn-nm">{PROFILE.address.locality}</text>
+          <text x="152" y="99" text-anchor="middle" class="stn-cap">Origin · SP</text>
+
+          <!-- Terminus stop: Derivative Path -->
+          <circle cx="404" cy="44" r="10" class="stn-node" />
+          <text x="404" y="80" text-anchor="middle" class="stn-nm">{TERMINUS.short}</text>
+          <text x="404" y="99" text-anchor="middle" class="stn-cap">Terminus · now</text>
+
+          <!-- Buffer stop caption -->
+          <text x="622" y="80" text-anchor="middle" class="stn-nm eol">404 · END OF LINE</text>
+          <text x="622" y="99" text-anchor="middle" class="stn-cap">Unmapped station</text>
+        </svg>
+      </figure>
+
+      <section class="transfers" aria-labelledby="transfers-heading">
+        <h2 id="transfers-heading">Available transfers</h2>
+        <ul>
+          {transfers.map((item) => (
+            <li>
+              <a href={item.href}>
+                <span class="badge" aria-hidden="true">
+                  {item.line ? <RouteBullet line={item.line} size={15} /> : <span class="isym">i</span>}
+                </span>
+                <span class="row-copy">
+                  <span class="row-label">{item.label}</span>
+                  <span class="row-note">{item.note}</span>
+                </span>
+                <svg class:list={["row-arrow", { down: item.arrow === "down" }]} viewBox="0 0 20 20" aria-hidden="true">
+                  {item.arrow === "down"
+                    ? <path d="M10 3v12M4 10l6 6 6-6" />
+                    : <path d="M3 10h12M10 4l6 6-6 6" />}
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <SiteFooter topHref="#top" />
+  </div>
 </RootLayout>
+
+<style>
+  .page-404 {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  /* ── Compact station sign header ── */
+  .sign-404 {
+    position: relative;
+    background: var(--color-sign);
+    color: #fff;
+  }
+  .sign-404::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #fff;
+    opacity: 0.92;
+  }
+  .sign-404-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 24px var(--pad) 16px;
+  }
+  .brand {
+    padding-top: var(--overpass-cap-shift);
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1;
+  }
+  .sign-404 nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .sign-404 nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+  }
+  .sign-404 nav a:hover {
+    border-color: #fff;
+  }
+  .sign-404 nav a.nav-resume {
+    padding: 4px 11px 3px;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .sign-404 nav a.nav-resume:hover {
+    border-color: #fff;
+    background: #fff;
+    color: var(--color-sign);
+  }
+  .sign-404 nav svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: square;
+  }
+
+  /* ── Advisory status strip ── */
+  .advisory {
+    border-bottom: var(--rule-sign);
+    background: var(--color-card);
+  }
+  .advisory-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 12px var(--pad);
+  }
+  .warn {
+    flex: none;
+    width: 30px;
+    height: 27px;
+  }
+  .advisory-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .advisory-sub {
+    margin-top: 2px;
+    color: var(--color-grey);
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+
+  /* ── Main end-of-line canvas ── */
+  .e404-main {
+    flex: 1;
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: clamp(32px, 5vw, 56px) var(--pad) 24px;
+  }
+  .code-lockup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  h1 {
+    padding-top: var(--overpass-cap-shift);
+    font-size: clamp(4.25rem, 9vw, 6.75rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Inline SVG end-of-line spur diagram ── */
+  .diagram {
+    margin: 26px 0 34px;
+  }
+  .diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .stn-node {
+    fill: var(--color-card);
+    stroke: var(--color-ink);
+    stroke-width: 3.5;
+  }
+  .stn-nm {
+    fill: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.005em;
+  }
+  .stn-nm.eol {
+    font-size: 13.5px;
+    letter-spacing: 0.08em;
+  }
+  .stn-cap {
+    fill: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* ── Available transfers card ── */
+  .transfers {
+    border: var(--rule-major);
+    background: var(--color-card);
+  }
+  .transfers h2 {
+    padding: 13px 22px 11px;
+    border-bottom: var(--rule-major);
+    background: var(--color-paper-tint);
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .transfers ul {
+    list-style: none;
+  }
+  .transfers li a {
+    display: grid;
+    grid-template-columns: 32px 1fr 22px;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 22px 14px;
+    border-bottom: 1px solid var(--color-ink);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .transfers li:last-child a {
+    border-bottom: 0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .isym {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding-top: 2px;
+    background: var(--color-ink);
+    color: #fff;
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-style: italic;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .row-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    min-width: 0;
+  }
+  .row-label {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.005em;
+  }
+  .row-note {
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .row-arrow {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: square;
+    transition: transform 0.15s ease;
+  }
+  .transfers li a:hover,
+  .transfers li a:focus-visible {
+    position: relative;
+    z-index: 1;
+    background: var(--color-sign);
+    color: #fff;
+    --focus-ring: var(--color-highlight);
+  }
+  .transfers li a:hover .row-note,
+  .transfers li a:focus-visible .row-note {
+    color: var(--color-sign-muted);
+  }
+  .transfers li a:hover .isym,
+  .transfers li a:focus-visible .isym {
+    background: #fff;
+    color: var(--color-sign);
+  }
+  .transfers li a:hover :global(.bullet),
+  .transfers li a:focus-visible :global(.bullet) {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24);
+  }
+  .transfers li a:hover .row-arrow {
+    transform: translateX(4px);
+  }
+  .transfers li a:hover .row-arrow.down {
+    transform: translateY(3px);
+  }
+
+  @media (max-width: 640px) {
+    .sign-404-inner {
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 22px var(--pad) 14px;
+    }
+    .sign-404 nav {
+      gap: 14px;
+      font-size: 13px;
+    }
+    .transfers li a {
+      padding: 14px 16px 12px;
+      gap: 12px;
+    }
+    .row-label {
+      font-size: 16px;
+    }
+    .row-note {
+      width: 100%;
+      font-size: 12px;
+    }
+  }
+</style>

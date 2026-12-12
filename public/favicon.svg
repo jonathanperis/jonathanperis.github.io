@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="#161616"/>
-  <circle cx="50" cy="50" r="40" fill="#E2231A"/>
-  <text x="50" y="66" font-family="Overpass, Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#fff" text-anchor="middle" letter-spacing="-1">JP</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#161616"/><circle cx="50" cy="50" r="40" fill="#E2231A"/><path fill="#fff" d="M34.8 66Q31.4 66 28.6 64.1T24.2 58.7L29.9 56.1Q30.8 57.8 32 58.8T34.8 59.8Q35.7 59.8 36.4 59.5T37.8 58.7 38.8 56.9 39.1 54.1V34H45.7V54.4Q45.7 57.8 44.7 60.1T42 63.6 38.5 65.5 34.8 66ZM51.2 65.5V34H64.9Q69 34 71.3 35.5T74.8 39.2 75.8 44Q75.8 45.8 75.2 47.5T73.3 50.8 69.9 53.1 64.9 54H57.7V65.5ZM57.7 47.9H65.2Q66.6 47.9 67.5 47.3T68.7 45.8 69.1 44 68.8 42.2 67.6 40.7 65.2 40.1H57.7Z"/></svg>
