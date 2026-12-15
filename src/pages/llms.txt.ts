@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { AVAILABILITY, CURRENT_ROLE, EXPERIENCES, PROFILE, SKILLS, SOCIALS } from '../lib/data';
+import { AVAILABILITY, CURRENT_ROLE, EXPERIENCES, FEATURED_PROJECTS, PROFILE, SKILLS, SOCIALS } from '../lib/data';
 
 /**
  * Plain-text summary for language-model crawlers (https://llmstxt.org). It is generated from the same
@@ -24,6 +24,10 @@ export const GET: APIRoute = ({ site }) => {
     `- [Portfolio](${origin}/): career map, projects, engineering principles and contact details`,
     `- [Resume](${origin}/resume/): print-friendly resume`,
     `- [Resume PDF](${origin}/cv_jonathan_peris.pdf): downloadable two-page PDF`,
+    '',
+    '## Featured Projects',
+    '',
+    ...FEATURED_PROJECTS.map((proj) => `- [${proj.name}](${proj.href}) (${proj.stack}): ${proj.description}`),
     '',
     '## Experience',
     '',
