@@ -1,20 +1,28 @@
 ---
 import RouteBullet from "../RouteBullet.astro";
-import { SKILLS, YEARS_OF_EXPERIENCE } from "../../lib/data";
+import SectionHead from "../SectionHead.astro";
+import { FLAGSHIP_PROJECTS, SKILLS, YEARS_OF_EXPERIENCE } from "../../lib/data";
 import type { GitHubRepo } from "../../lib/github";
 import { LINES, MAP_LINES, STATIONS, TERMINUS, stationPeriod, type LineId } from "../../lib/metro";
 import { LINE_SPACING, capsule, offsetPolyline, roundedPath, tick, unit, type Point } from "../../lib/metro-geometry";
 
 interface Props {
-  pins: GitHubRepo[];
+  projects: GitHubRepo[];
 }
 
-const { pins } = Astro.props;
+const { projects } = Astro.props;
+const byTitle = new Map(projects.map((p) => [p.title.toLowerCase(), p]));
 
-/** Repos drawn as stops on the Side Projects line; the rest are on the Connections board. */
-const MAX_MAP_REPOS = 6;
+/** Repos drawn as stops on the Side Projects line; every stop links to its visible Flagship card. */
 const REPO_STEP = 44;
-const repos = pins.slice(0, MAX_MAP_REPOS);
+const repos = FLAGSHIP_PROJECTS.slice(0, 6).map((item) => {
+  const live = byTitle.get(item.slug.toLowerCase());
+  return {
+    title: item.slug,
+    lang: item.lang,
+    stars: live?.stars ?? 0,
+  };
+});
 
 const EAST: Point = [1, 0];
 const SOUTH: Point = [0, 1];
@@ -77,12 +85,19 @@ const terminusLeaderPath = `M1172,160 V260 H${terminus.map.at[0]} V${leaderEndY}
 const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
 ---
 
-<div class="metro" id="map">
-  <div class="title-block">
-    <p class="eyebrow">Career system map<b class="dsep">·</b>{originYear} — now</p>
-    <p class="lede">I build backend systems that can be understood, operated, and <em>changed after they meet production traffic.</em></p>
-    <p class="meta">{YEARS_OF_EXPERIENCE} years of production software, drawn as a line: {STATIONS.length} stations, one terminus. The colored lines are the threads that kept running through it. Pick a line to follow it.</p>
-  </div>
+<section id="map" class="page-section metro-section" aria-labelledby="map-heading">
+  <SectionHead
+    id="map-heading"
+    title="Career System Map"
+    line={1}
+    note="Interactive visual timeline · 2008 — now · pick a line to filter Experience"
+  />
+  <div class="metro">
+    <div class="title-block">
+      <p class="eyebrow">São Paulo Metrô schematic<b class="dsep">·</b>{originYear} — now</p>
+      <p class="lede">{STATIONS.length} stops across <em>fintech, enterprise, and cloud.</em></p>
+      <p class="meta">{YEARS_OF_EXPERIENCE} years in Senior/Principal .NET &amp; Azure (12+ yrs C#/.NET). Click any station or flagship project stop to jump directly to its details above, or filter by line below.</p>
+    </div>
 
   <!-- Line filter: plain radios + :has() in globals.css, so it needs no JavaScript.
        Placed before .scroller so keyboard users reach the filter before the SVG links, and mobile puts it above the map. -->
@@ -255,7 +270,7 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
             <circle cx="1340" cy={y} r="10.5" class="focus-halo" aria-hidden="true" />
             <circle cx="1340" cy={y} r="5.5" class="repo-st" />
             <text x="1320" y={y + 2} text-anchor="end" class="repo-nm">{repo.title}</text>
-            <text x="1320" y={y + 17} text-anchor="end" class="cap">{[repo.lang, `★${repo.stars}`].filter(Boolean).join(" · ")}</text>
+            <text x="1320" y={y + 17} text-anchor="end" class="cap">{[repo.lang, repo.stars > 0 ? `★${repo.stars}` : ""].filter(Boolean).join(" · ")}</text>
           </a>
         );
       })}
@@ -287,13 +302,18 @@ const originYear = stationPeriod(STATIONS[0])[0].slice(-4);
       </g>
     </svg>
   </div>
-</div>
+  </div>
+</section>
 
 <style>
+  .metro-section {
+    scroll-margin-top: 12px;
+  }
   .metro {
     position: relative;
-    max-width: var(--max);
-    margin: 0 auto;
+    border: 3px solid var(--color-ink);
+    border-top: 0;
+    background: var(--color-paper);
     container-type: inline-size;
   }
   /* 1 map unit in CSS px: overlays scale with the map. */

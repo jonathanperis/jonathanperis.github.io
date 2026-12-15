@@ -1,6 +1,6 @@
 ---
 import SectionHead from "../SectionHead.astro";
-import { AVAILABILITY, PROFILE, SOCIALS } from "../../lib/data";
+import { AVAILABILITY, LANGUAGES_SPOKEN, PROFILE, SOCIALS } from "../../lib/data";
 
 type ContactChannel = {
   label: string;
@@ -45,7 +45,6 @@ const primaryChannels: ContactChannel[] = [
   ...(["LinkedIn", "GitHub"].map(toChannel).filter((c): c is ContactChannel => !!c)),
 ];
 
-// social_click keeps the GA4 event name the previous footer icons reported.
 const secondaryChannels: ContactChannel[] = SOCIALS
   .filter((social) => !primaryLabels.has(social.label))
   .map((social) => ({
@@ -60,25 +59,29 @@ const secondaryChannels: ContactChannel[] = SOCIALS
 ---
 
 <section id="info" class="page-section" aria-labelledby="info-heading">
-  <SectionHead id="info-heading" title="Customer Information" note="Contact">
+  <SectionHead id="info-heading" title="Contact" note="Direct channels & resume">
     <span slot="symbol" class="isym" aria-hidden="true">i</span>
   </SectionHead>
   <div class="info">
     <div class="board">
-      <p class="k"><i aria-hidden="true"></i>Now boarding</p>
-      <h3>{AVAILABILITY.short}</h3>
-      <p>Select backend architecture consulting and remote roles — especially in FinTech and enterprise environments. Focused on .NET, C#, and Azure; working remotely with US-based companies from Brazil for the past 5+ years, based in {PROFILE.address.locality} on the São Paulo coast.</p>
+      <p class="k"><i aria-hidden="true"></i>Direct contact</p>
+      <h3>{AVAILABILITY.short.split(" · ").map((part, i) => <>{i > 0 && <b class="dsep"> · </b>}{part}</>)}</h3>
+      <p>{AVAILABILITY.consulting}</p>
       <dl>
-        <dt>Based</dt><dd>{PROFILE.location}</dd>
-        <dt>Works</dt><dd>Remote, with US teams</dd>
+        <dt>Location</dt><dd>{PROFILE.location} (UTC−3)</dd>
+        <dt>Remote</dt><dd>Full US timezone overlap<b class="dsep"> · </b>5+ years with US teams</dd>
+        <dt>Languages</dt><dd>{LANGUAGES_SPOKEN.map((l, i) => <>{i > 0 && <b class="dsep"> · </b>}{l.name} ({l.detail.split(" — ")[0]})</>)}</dd>
       </dl>
       <div class="actions">
-        <a class="btn btn-primary" href="/resume/" data-track-event="cta_click" data-track-label="info_resume">
+        <a class="btn btn-primary" href="/cv_jonathan_peris.pdf" download="Jonathan-Peris-Resume.pdf" data-track-event="cta_click" data-track-label="info_pdf">
+          Download Resume PDF <span aria-hidden="true">↓</span>
+        </a>
+        <a class="btn btn-secondary" href="/resume/" data-track-event="cta_click" data-track-label="info_resume">
           View Resume <span aria-hidden="true">→</span>
         </a>
-        <a class="btn btn-secondary" href="/cv_jonathan_peris.pdf" download="Jonathan-Peris-Resume.pdf" data-track-event="cta_click" data-track-label="info_pdf">
-          Download PDF <span aria-hidden="true">↓</span>
-        </a>
+        <button type="button" class="btn btn-ghost" data-copy-email={PROFILE.email}>
+          Copy Email
+        </button>
       </div>
     </div>
     <div class="channels">
@@ -144,7 +147,7 @@ const secondaryChannels: ContactChannel[] = SOCIALS
   }
   .info {
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: 1.08fr 1fr;
     border: 3px solid var(--color-ink);
     border-top: 0;
   }
@@ -172,38 +175,40 @@ const secondaryChannels: ContactChannel[] = SOCIALS
   }
   h3 {
     margin-top: 14px;
-    font-size: clamp(28px, 2.8vw, 38px);
+    font-size: clamp(26px, 2.5vw, 35px);
     font-weight: 900;
     letter-spacing: -0.02em;
-    line-height: 1.05;
+    line-height: 1.08;
   }
   .board > p:not(.k) {
-    max-width: 520px;
+    max-width: 540px;
     margin-top: 14px;
     color: #2a2a28;
-    font-size: 16.5px;
+    font-size: 16px;
     line-height: 1.5;
   }
   dl {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 6px 18px;
-    margin-top: 22px;
+    margin-top: 20px;
     padding-top: 16px;
     border-top: 1px solid var(--color-hair);
-    font-size: 15px;
+    font-size: 14.5px;
   }
   dt {
     padding-top: 2px;
-    font-size: 12px;
-    font-weight: 800;
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
     margin-top: auto;
     padding-top: 24px;
   }
@@ -212,12 +217,13 @@ const secondaryChannels: ContactChannel[] = SOCIALS
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px 18px 9px;
+    padding: 11px 16px 9px;
     border: 2px solid var(--color-ink);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
+    cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
   .btn-primary {
@@ -236,6 +242,21 @@ const secondaryChannels: ContactChannel[] = SOCIALS
   }
   .btn-secondary:hover {
     background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-ghost {
+    border-color: var(--color-hair);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-ghost.copied {
+    border-color: var(--color-line-5);
+    background: var(--color-line-5);
     color: #fff;
   }
 

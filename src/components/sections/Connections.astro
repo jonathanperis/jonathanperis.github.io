@@ -1,6 +1,7 @@
 ---
 import RouteBullet from "../RouteBullet.astro";
 import SectionHead from "../SectionHead.astro";
+import { FLAGSHIP_PROJECTS } from "../../lib/data";
 import type { GitHubRepo } from "../../lib/github";
 
 interface Props {
@@ -8,89 +9,123 @@ interface Props {
 }
 
 const { projects } = Astro.props;
-const pinned = projects.filter((project) => project.pinned);
-const later = projects.filter((project) => !project.pinned);
+const byTitle = new Map(projects.map((p) => [p.title.toLowerCase(), p]));
+const flagshipSlugs = new Set(FLAGSHIP_PROJECTS.map((p) => p.slug.toLowerCase()));
 
-const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && project.homepageUrl !== project.pagesUrl;
+const flagship = FLAGSHIP_PROJECTS.map((item) => {
+  const live = byTitle.get(item.slug.toLowerCase());
+  return {
+    ...item,
+    stars: live?.stars ?? 0,
+    liveUrl: live?.pagesUrl || item.liveUrl,
+    demoUrl: item.demoUrl && item.demoUrl !== (live?.pagesUrl || item.liveUrl) ? item.demoUrl : undefined,
+    repoUrl: live?.url || item.repoUrl,
+  };
+});
+
+const moreRepos = projects.filter((p) => !flagshipSlugs.has(p.title.toLowerCase()));
 ---
 
-<section id="connections" class="page-section" aria-labelledby="connections-heading">
-  <SectionHead id="connections-heading" title="Connections" line={5} note="Side Projects line · pinned on GitHub, refreshed at every build" />
+<section id="projects" class="page-section" aria-labelledby="projects-heading">
+  <SectionHead
+    id="projects-heading"
+    title="Flagship Projects"
+    line={5}
+    note="Open-source & systems engineering proof · live demos & GitHub"
+  />
 
   <div class="board">
-    <table>
-      <thead>
-        <tr><th scope="col">Plat.</th><th scope="col">Destination</th><th scope="col">Language</th><th scope="col">Board</th><th scope="col" class="num">Stars</th></tr>
-      </thead>
-      <tbody>
-        {pinned.map((project, index) => (
-          <tr id={`repo-${project.title}`}>
-            <td class="plat"><span class="plat-badge">{String(index + 1).padStart(2, "0")}</span></td>
-            <td class="dest">
-              <a href={project.url} target="_blank" rel="noreferrer noopener" data-track-event="project_click" data-track-label={project.title}>
-                <RouteBullet line={5} />{project.title}
-              </a>
-              <p>{project.description || "Repository note pending."}</p>
-            </td>
-            <td class="lang">
-              {project.lang && <><i style={`background: ${project.langColor}`} aria-hidden="true"></i>{project.lang}</>}
-            </td>
-            <td class="links">
-              {project.pagesUrl && (
+    <div class="grid">
+      {flagship.map((project, index) => (
+        <article id={`repo-${project.slug}`} class="card">
+          <div class="card-top">
+            <span class="plat-badge">{String(index + 1).padStart(2, "0")}</span>
+            <div class="card-title-wrap">
+              <h3>
                 <a
-                  class="live"
-                  href={project.pagesUrl}
+                  href={project.repoUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  aria-label={`Live site for ${project.title}`}
                   data-track-event="project_click"
-                  data-track-label={`${project.title}:live`}
+                  data-track-label={project.slug}
                 >
-                  Live site <span aria-hidden="true">↗</span>
+                  <RouteBullet line={5} size={14} />{project.name}
                 </a>
+              </h3>
+              <p class="subtitle">{project.subtitle}</p>
+            </div>
+            <div class="card-meta">
+              <span class="lang">
+                <i style={`background: ${project.langColor}`} aria-hidden="true"></i>{project.lang}
+              </span>
+              {project.stars > 0 && (
+                <span class="stars" aria-label={`${project.stars} GitHub stars`}>
+                  <span class="star" aria-hidden="true">★</span> {project.stars}
+                </span>
               )}
+            </div>
+          </div>
+
+          <p class="why">{project.why}</p>
+
+          <ul class="badges" aria-label={`Tech stack for ${project.name}`}>
+            {project.badges.map((badge) => <li>{badge}</li>)}
+          </ul>
+
+          <div class="links">
+            {project.liveUrl && (
               <a
-                class="src"
-                href={project.url}
+                class="live"
+                href={project.liveUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                aria-label={`Source repository for ${project.title}`}
+                aria-label={`Live site for ${project.name}`}
+                data-track-event="project_click"
+                data-track-label={`${project.slug}:live`}
               >
-                Source
+                Live site <span aria-hidden="true">↗</span>
               </a>
-              {hasSeparateHomepage(project) && (
-                <a
-                  class="src"
-                  href={project.homepageUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label={`Homepage for ${project.title}`}
-                >
-                  Homepage
-                </a>
-              )}
-            </td>
-            <td class="num stars">
-              {project.stars > 0
-                ? <><span class="star" aria-hidden="true">★</span> {project.stars}</>
-                : <span class="stars-zero" aria-label="0 stars">—</span>}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+            )}
+            {project.demoUrl && (
+              <a
+                class="src"
+                href={project.demoUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={`Live app demo for ${project.name}`}
+                data-track-event="project_click"
+                data-track-label={`${project.slug}:demo`}
+              >
+                Live app <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            <a
+              class="src"
+              href={project.repoUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={`Source repository for ${project.name}`}
+              data-track-event="project_click"
+              data-track-label={project.slug}
+            >
+              GitHub source <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
   </div>
 
-  {later.length > 0 && (
+  {moreRepos.length > 0 && (
     <details class="later">
       <summary>
-        <span class="k">Later departures</span>
-        <span>{later.length} more public {later.length === 1 ? "repository" : "repositories"}, most recently updated first</span>
+        <span class="k">More public repositories</span>
+        <span>{moreRepos.length} additional open-source {moreRepos.length === 1 ? "repository" : "repositories"}, most recently updated first</span>
         <span class="toggle" aria-hidden="true"></span>
       </summary>
       <ul>
-        {later.map((project) => (
-          <li>
+        {moreRepos.map((project) => (
+          <li id={`repo-${project.title}`}>
             <a href={project.url} target="_blank" rel="noreferrer noopener">{project.title}</a>
             <p>{project.description || "Repository note pending."}</p>
             <span class="meta">
@@ -125,7 +160,7 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
 
 <style>
   .board {
-    padding: 8px 26px 18px;
+    padding: 20px 24px 24px;
     border-top: 3px solid var(--color-line-5);
     background: var(--color-sign);
     color: #fff;
@@ -134,116 +169,152 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
   .board :focus-visible {
     outline-color: var(--focus-ring);
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
-  th {
-    padding: 16px 12px 10px;
-    border-bottom: 2px solid #fff;
-    color: #b8b8b2;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-align: left;
-    text-transform: uppercase;
-  }
-  td {
-    padding: 14px 12px 12px;
-    border-bottom: 1px solid #3a3a37;
-    vertical-align: top;
-  }
-  tr:last-child td {
-    border-bottom: 0;
-  }
-  tbody tr {
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    border: 1px solid var(--color-sign-rule);
+    background: #1c1c1a;
     scroll-margin-top: 16px;
+    transition: border-color 0.15s ease;
   }
-  tbody tr:target td {
-    background: #1e1d18;
-    animation: arrive 1.6s ease-out;
+  .card:hover {
+    border-color: #5d5d5a;
   }
-  tbody tr:target td:first-child {
+  .card:target {
+    border-color: var(--color-line-6);
     box-shadow: inset 4px 0 0 var(--color-line-6);
+    background: #232118;
+    animation: arrive 1.6s ease-out;
   }
   @keyframes arrive {
     from { background: #4f4616; }
   }
-  .num {
-    text-align: right;
-  }
-  .plat {
-    width: 64px;
-    font-family: var(--font-mono);
-    font-size: 14px;
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
   }
   .plat-badge {
     display: inline-grid;
     place-items: center;
-    min-width: 34px;
+    flex: none;
+    min-width: 32px;
     padding: 3px 6px 1px;
     border: 1.5px solid #4a4a46;
-    background: #1f1f1d;
+    background: #141413;
     color: var(--color-line-6);
+    font-family: var(--font-mono);
+    font-size: 13px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.25;
   }
-  .dest a {
+  .card-title-wrap {
+    min-width: 0;
+    flex: 1;
+  }
+  .card h3 a {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    color: #fff;
     font-family: var(--font-mono);
-    font-size: 22px;
+    font-size: 19px;
     font-weight: 700;
     letter-spacing: -0.01em;
+    line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  .dest a:hover {
+  .card h3 a:hover {
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
-  .dest p {
-    max-width: 560px;
+  .subtitle {
     margin-top: 3px;
-    color: #c9c9c3;
-    font-size: 15px;
-    line-height: 1.4;
+    color: var(--color-sign-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .card-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    white-space: nowrap;
   }
   .lang {
-    width: 150px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: #e7e7e2;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    white-space: nowrap;
   }
   .lang i {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-right: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
-    vertical-align: -1px;
+  }
+  .stars {
+    color: #fff;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .star {
+    color: var(--color-line-6);
+  }
+  .why {
+    margin-top: 12px;
+    color: var(--color-sign-ink);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+    list-style: none;
+  }
+  .badges li {
+    padding: 2px 8px 1px;
+    border: 1px solid #3f3f3c;
+    background: #141413;
+    color: #d6d6d0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
   }
   .links {
-    width: 240px;
-    font-size: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: auto;
+    padding-top: 14px;
+    font-size: 13.5px;
     font-weight: 700;
   }
-  .links a {
+  .links a.live {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    margin: 0 12px 6px 0;
-    vertical-align: middle;
-  }
-  .links a.live {
-    padding: 3px 9px 2px;
+    gap: 5px;
+    padding: 4px 10px 3px;
     border: 1.5px solid var(--color-line-5);
     background: var(--color-line-5);
     color: #fff;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -265,21 +336,6 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
     border-color: #fff;
     color: #fff;
   }
-  .stars {
-    width: 90px;
-    font-family: var(--font-mono);
-    font-size: 15px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .star {
-    color: var(--color-line-6);
-  }
-  .stars-zero {
-    color: #9e9e97;
-    font-weight: 500;
-  }
 
   .later {
     border-bottom: 2px solid var(--color-ink);
@@ -288,7 +344,7 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
     display: flex;
     align-items: center;
     gap: 18px;
-    padding: 16px 8px;
+    padding: 15px 8px;
     font-size: 15px;
     cursor: pointer;
     list-style: none;
@@ -311,6 +367,7 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
     width: 18px;
     height: 18px;
     margin-left: auto;
+    flex: none;
   }
   .toggle::before,
   .toggle::after {
@@ -335,12 +392,12 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
   }
   .later li {
     display: grid;
-    grid-template-columns: 260px 1fr auto;
-    gap: 20px;
+    grid-template-columns: 240px 1fr auto;
+    gap: 16px;
     align-items: baseline;
     padding: 10px 8px;
     border-top: 1px solid var(--color-hair);
-    font-size: 15px;
+    font-size: 14.5px;
     transition: background 0.15s ease;
   }
   .later li:hover {
@@ -355,7 +412,7 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
     text-decoration: underline;
   }
   .later p {
-    color: #2a2a28;
+    color: var(--color-ink-soft);
     line-height: 1.4;
   }
   .meta {
@@ -366,7 +423,7 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
     gap: 6px 12px;
     color: var(--color-grey);
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12.5px;
     font-variant-numeric: tabular-nums;
   }
   .later-lang {
@@ -411,66 +468,12 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
     border-bottom: 2px solid var(--color-ink);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .board {
-      padding: 4px 14px 10px;
+      padding: 16px 14px 18px;
     }
-    thead {
-      display: none;
-    }
-    tbody tr {
-      display: grid;
-      grid-template-columns: 44px 1fr auto;
-      gap: 6px 10px;
-      padding: 14px 0;
-      border-bottom: 1px solid #3a3a37;
-    }
-    tbody tr:last-child {
-      border-bottom: 0;
-    }
-    tbody tr:target {
-      padding-left: 10px;
-      background: #1e1d18;
-      box-shadow: inset 4px 0 0 var(--color-line-6);
-      animation: arrive 1.6s ease-out;
-    }
-    tbody tr:target td,
-    tbody tr:target td:first-child {
-      background: transparent;
-      box-shadow: none;
-      animation: none;
-    }
-    td {
-      width: auto !important;
-      padding: 0;
-      border: 0;
-    }
-    .plat {
-      grid-column: 1;
-      grid-row: 1;
-      align-self: start;
-    }
-    .dest {
-      grid-column: 2 / 4;
-    }
-    .dest a {
-      font-size: 17px;
-    }
-    .dest a :global(.bullet) {
-      display: none;
-    }
-    .lang {
-      grid-column: 2;
-      margin-top: 4px;
-    }
-    .stars {
-      grid-column: 3;
-      grid-row: 2;
-      margin-top: 4px;
-    }
-    .links {
-      grid-column: 2 / 4;
-      margin-top: 4px;
+    .grid {
+      grid-template-columns: 1fr;
     }
     .later li {
       grid-template-columns: 1fr;
@@ -482,6 +485,28 @@ const hasSeparateHomepage = (project: GitHubRepo) => !!project.homepageUrl && pr
     summary {
       flex-wrap: wrap;
       gap: 6px 14px;
+    }
+  }
+  @media (max-width: 600px) {
+    .card {
+      padding: 15px 14px;
+    }
+    .card-top {
+      flex-wrap: wrap;
+      gap: 8px 10px;
+    }
+    .card h3 a {
+      font-size: 16.5px;
+    }
+    .card h3 a :global(.bullet) {
+      display: none;
+    }
+    .card-meta {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding-left: 42px;
     }
   }
 </style>

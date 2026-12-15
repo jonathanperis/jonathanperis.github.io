@@ -16,7 +16,7 @@ export const GET: APIRoute = ({ site }) => {
     '',
     PROFILE.summary,
     '',
-    `Current role: ${current}. ${AVAILABILITY.full}`,
+    `Current role: ${current}. ${AVAILABILITY.full}.`,
     `Location: ${PROFILE.location}.`,
     '',
     '## Pages',
