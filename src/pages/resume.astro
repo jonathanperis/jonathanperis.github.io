@@ -12,11 +12,12 @@ import {
   RESUME_HIGHLIGHTS,
   SKILLS,
   YEARS_OF_EXPERIENCE,
+  type ExperienceBullet,
 } from '../lib/data';
 
 const contactLine1 = [
   { label: PROFILE.email, href: `mailto:${PROFILE.email}` },
-  { label: `${PROFILE.location} (Remote)` },
+  { label: 'Itanhaém, SP, Brazil (Remote · US Overlap)' },
 ];
 
 const contactLine2 = [
@@ -28,13 +29,13 @@ const contactLine2 = [
 const skillRows = [
   {
     label: 'Languages',
-    value: `C# (primary, ${YEARS_OF_EXPERIENCE} yrs), SQL, TypeScript, JavaScript`,
-    extraLabel: 'Systems & personal projects:',
+    value: 'C# (primary), SQL (T-SQL), TypeScript, JavaScript',
+    extraLabel: 'Systems & OSS:',
     extraValue: EXPLORING_LANGUAGES.join(', '),
   },
   {
     label: 'Backend & .NET',
-    value: SKILLS.backend.join(', '),
+    value: '.NET 8 / .NET Core+, .NET Framework, ASP.NET Core, ASP.NET MVC, EF Core / Entity Framework, Dapper, REST APIs, gRPC, WCF, Blazor, MAUI',
   },
   {
     label: 'Architecture',
@@ -42,15 +43,17 @@ const skillRows = [
   },
   {
     label: 'Cloud & DevOps',
-    value: 'Microsoft Azure (App Service, Functions, Service Bus, Key Vault, Entra ID), Azure DevOps, Docker, Kubernetes, CI/CD',
+    value: 'Microsoft Azure (App Service, Azure Functions, Service Bus, Key Vault, Entra ID), Azure DevOps, Docker, Kubernetes, CI/CD',
   },
   {
-    label: 'Data & Messaging',
-    value: 'SQL Server (schema design, query & index optimization), PostgreSQL, RabbitMQ',
+    label: 'Data & Testing',
+    value: 'SQL Server (T-SQL, schema design, query & index optimization), PostgreSQL, RabbitMQ, xUnit, contract & integration testing',
   },
   {
-    label: 'Frontend & AI Tools',
-    value: 'Angular, TypeScript, Blazor · Claude Code, OpenAI Codex, GitHub Copilot (agentic refactoring, test & review harnesses)',
+    label: 'Frontend & AI',
+    value: 'Angular, TypeScript, Blazor',
+    extraLabel: 'AI-assisted engineering:',
+    extraValue: 'Claude Code, OpenAI Codex, GitHub Copilot, MCP (agentic refactoring & review harnesses)',
   },
 ];
 
@@ -69,13 +72,13 @@ const earlierDesc = (description: string) =>
   description.replace(/\s*\(5A Attiva \/ Amil\)\.$/, '.').replace(/\s*\(via SONDA\)\.$/, '.');
 
 // Highlight the years-of-experience phrase in the summary.
-const yearsPhrase = `${YEARS_OF_EXPERIENCE} years of experience`;
+const yearsPhrase = `${YEARS_OF_EXPERIENCE} years of Senior/Principal .NET & Azure experience`;
 const [summaryBefore, summaryAfter] = PROFILE.summary.includes(yearsPhrase)
   ? PROFILE.summary.split(yearsPhrase)
   : [PROFILE.summary, undefined];
 
-/** One bullet per sentence of the role description. ".NET" never splits: a break needs ". " before a capital. */
-const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
+const roleBullets = (exp: { description: string; bullets?: ExperienceBullet[] }): ExperienceBullet[] =>
+  exp.bullets ?? exp.description.split(/(?<=\.)\s+(?=[A-Z])/).map((text) => ({ text }));
 ---
 
 <RootLayout
@@ -115,7 +118,7 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
     <header>
       <h1>{PROFILE.name}</h1>
       <p class="role">
-        Software Engineer<span class="sep">·</span>.NET · C# · Azure<span class="sep">·</span>Backend Architecture (CQRS, DDD, Microservices)<span class="sep">·</span>Fintech
+        Senior/Staff .NET Software Engineer<span class="sep">·</span>C#<span class="sep">·</span>ASP.NET Core<span class="sep">·</span>Azure<span class="sep">·</span>SQL Server<span class="sep">·</span>CQRS, DDD, Microservices<span class="sep">·</span>Fintech
       </p>
       <p class="contact">
         {contactLine1.map(({ label, href }, i) => (
@@ -143,7 +146,7 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       <div class="highlights">
         {RESUME_HIGHLIGHTS.map((item) => (
           <div class="hl-item">
-            <strong>{item.title}</strong>
+            <strong>{item.title.split(' · ').map((part, i) => <>{i > 0 && <span class="sep">·</span>}{part}</>)}</strong>
             <span>{item.detail}</span>
           </div>
         ))}
@@ -177,7 +180,12 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
           </div>
           <p class="meta">{exp.location} · {exp.employment}</p>
           <ul class="bullets">
-            {bullets(exp.description).map((sentence) => <li>{sentence}</li>)}
+            {roleBullets(exp).map((item) => (
+              <li>
+                {item.lead && <strong>{item.lead} </strong>}
+                {item.text}
+              </li>
+            ))}
           </ul>
           <p class="stack"><strong>Stack</strong> {exp.tags.join(' · ')}</p>
         </article>
@@ -455,7 +463,7 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       color: var(--color-ink);
       margin-bottom: 1px;
     }
-    .hl-item span {
+    .hl-item > span {
       display: block;
       font-size: 8pt;
       color: var(--color-grey);
@@ -773,7 +781,7 @@ const bullets = (text: string) => text.split(/(?<=\.)\s+(?=[A-Z])/);
       .hl-item strong {
         font-size: 8.5pt;
       }
-      .hl-item span {
+      .hl-item > span {
         font-size: 7.8pt;
         line-height: 1.32;
       }

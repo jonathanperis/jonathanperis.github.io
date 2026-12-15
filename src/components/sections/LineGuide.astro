@@ -1,340 +1,185 @@
 ---
 import RouteBullet from "../RouteBullet.astro";
 import SectionHead from "../SectionHead.astro";
-import { EXPLORING_LANGUAGES, SKILLS } from "../../lib/data";
-import { GUIDE_LINES, interchangesFor, type LineId } from "../../lib/metro";
-
-const exploring = new Set<string>(EXPLORING_LANGUAGES);
-const trunkIds = new Set<LineId>([2, 3, 4]);
-const wideIds = new Set<LineId>([2, 6]);
-
-const guides = GUIDE_LINES.map((line) => {
-  const coreStops = line.skills ? [...SKILLS[line.skills]] : [];
-  const expStops = line.skills === "languages" ? [...EXPLORING_LANGUAGES] : [];
-  return {
-    line,
-    interchanges: interchangesFor(line),
-    stops: [...coreStops, ...expStops],
-    coreCount: coreStops.length,
-    expCount: expStops.length,
-    wide: wideIds.has(line.id),
-    onMap: trunkIds.has(line.id),
-  };
-});
-
-const tiers = [
-  {
-    id: "trunk",
-    label: "Trunk lines",
-    note: "on map",
-    items: guides.filter((g) => g.onMap),
-  },
-  {
-    id: "branch",
-    label: "Branch lines",
-    note: "guide only",
-    items: guides.filter((g) => !g.onMap),
-  },
-];
+import { SKILLS_MATRIX } from "../../lib/data";
 ---
 
-<section id="lines" class="page-section" aria-labelledby="lines-heading">
-  <SectionHead id="lines-heading" title="Line Guide" line={2} note="Skills by line · a ring marks an interchange between lines" />
-  <div class="tiers">
-    {tiers.map((tier) => (
-      <div class:list={["tier", tier.id]}>
-        <p class="tier-head">
-          <span>{tier.label}</span>
-          <b class="dsep" aria-hidden="true">·</b>
-          <span class="tier-note">{tier.note}</span>
-        </p>
-        <div class="guides">
-          {tier.items.map(({ line, interchanges, stops, coreCount, expCount, wide, onMap }) => (
-            <div class:list={["guide", { wide }]} data-line={line.id}>
-              <div class="guide-head">
-                <h3><RouteBullet line={line.id} size={20} />{line.name} Line<small>{line.kind}</small></h3>
-                {onMap && <a href="#map" class="map-ref">On map <span aria-hidden="true">↑</span></a>}
-              </div>
-              <ol
-                class:list={["track", { "has-exp": expCount > 0 }]}
-                style={expCount > 0 ? `--core-pct: ${(coreCount / stops.length) * 100}%` : undefined}
-              >
-                {stops.map((skill) => {
-                  const change = interchanges.get(skill);
-                  const isExp = !change && exploring.has(skill);
-                  return (
-                    <li class:list={["stop", { x: change, exp: isExp }]}>
-                      <span class="t">
-                        {skill}
-                        {change && (
-                          <span class="xn">
-                            change for {change.map((id) => <RouteBullet line={id} size={13} label={`Line ${id}`} />)}
-                          </span>
-                        )}
-                        {isExp && <span class="xn">exploring</span>}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          ))}
+<section id="skills" class="page-section" aria-labelledby="skills-heading">
+  <SectionHead
+    id="skills-heading"
+    title="Technical Skills"
+    line={2}
+    note="Grouped for fast screening · production core vs. systems & exploring"
+  />
+
+  <div class="matrix">
+    {SKILLS_MATRIX.map((group) => (
+      <article class:list={["group", { exploring: group.exploring }]} data-line={group.line}>
+        <div class="group-head">
+          <h3>
+            <RouteBullet line={group.line} size={16} />
+            <span>{group.title}</span>
+          </h3>
+          <span class="level">{group.level}</span>
         </div>
-      </div>
+
+        <ul class="pills">
+          {group.items.map((item) => (
+            <li class:list={{ dashed: group.exploring }}>{item}</li>
+          ))}
+        </ul>
+
+        {group.secondary && group.secondary.length > 0 && (
+          <div class="secondary">
+            <span class="sec-label">{group.secondaryLabel}:</span>
+            <ul class="sec-pills">
+              {group.secondary.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+      </article>
     ))}
   </div>
 </section>
 
 <style>
-  .tiers {
-    border-bottom: 2px solid var(--color-ink);
+  .matrix {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 3px solid var(--color-ink);
+    border-top: 0;
+    background: var(--color-card);
   }
-  .tier.branch {
-    border-top: 2px solid var(--color-ink);
+  .group {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 22px 22px;
+    border-top: 4px solid var(--line, var(--color-ink));
+    border-right: 1px solid var(--color-hair);
+    border-bottom: 1px solid var(--color-hair);
   }
-  .tier-head {
+  .group:nth-child(3n) {
+    border-right: 0;
+  }
+  .group:nth-last-child(-n + 3) {
+    border-bottom: 0;
+  }
+  .group.exploring {
+    background: var(--color-paper);
+  }
+  .group-head {
     display: flex;
     align-items: center;
-    padding: 12px 0 8px;
-    border-bottom: 1px solid var(--color-hair);
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-  .tier-note {
-    color: var(--color-grey);
-    font-weight: 500;
-  }
-  .guides {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 56px;
-  }
-  .guide {
-    padding-bottom: 18px;
-  }
-  .guide.wide {
-    grid-column: 1 / -1;
-    border-bottom: 1px solid var(--color-hair);
-  }
-  .guide-head {
-    display: flex;
-    align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
-    padding-top: 16px;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-hair);
   }
   h3 {
     display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-size: 20px;
+    align-items: center;
+    gap: 9px;
+    font-size: 18px;
     font-weight: 800;
-    line-height: 1.05;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
   }
-  h3 :global(.bullet) {
-    align-self: center;
-  }
-  h3 small {
-    color: var(--color-grey);
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    font-weight: 500;
-  }
-  .map-ref {
+  .level {
     flex: none;
-    border-bottom: 1px solid var(--color-hair);
+    padding: 2px 7px 1px;
+    border: 1px solid var(--color-hair);
+    background: var(--color-paper-tint);
     color: var(--color-grey);
     font-family: var(--font-mono);
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
   }
-  .map-ref:hover {
-    border-color: var(--color-ink);
-    color: var(--color-ink);
-  }
-  .track {
-    position: relative;
+  .pills {
     display: flex;
-    align-items: flex-start;
-    padding-top: 16px;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
     list-style: none;
   }
-  .track::before {
-    content: "";
-    position: absolute;
-    top: 28px;
-    left: 0;
-    right: 0;
-    height: 12px;
-    background: var(--line);
-  }
-  .track.has-exp::before {
-    right: auto;
-    width: var(--core-pct);
-  }
-  .guide[data-line="6"] .track::before,
-  .guide[data-line="7"] .track::before {
-    box-shadow: inset 0 1px 0 rgb(21 21 21 / 0.2), inset 0 -1px 0 rgb(21 21 21 / 0.2);
-  }
-  .track::after {
-    content: "";
-    position: absolute;
-    top: 22px;
-    right: 0;
-    width: 4px;
-    height: 24px;
-    background: var(--line);
-  }
-  .track.has-exp::after {
-    width: 3px;
-    background: var(--color-ink);
-  }
-  .stop {
-    position: relative;
-    flex: 1;
-    padding: 34px 8px 0 0;
-    font-size: 15px;
+  .pills li {
+    padding: 4px 9px 3px;
+    border: 1.5px solid var(--color-ink);
+    background: var(--color-card);
+    color: var(--color-ink);
+    font-size: 13.5px;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
   }
-  .stop::before {
-    content: "";
-    position: absolute;
-    top: 24px;
-    left: 18px;
-    width: 5px;
-    height: 12px;
-    background: var(--line);
+  .pills li.dashed {
+    border-style: dashed;
+    border-color: var(--color-grey);
+    background: transparent;
+    color: var(--color-ink-soft);
+    font-weight: 600;
   }
-  .stop.x::before {
-    z-index: 1;
-    top: 3px;
-    left: 9px;
-    width: 22px;
-    height: 30px;
-    border: 3.5px solid var(--color-ink);
-    border-radius: 11px;
-    background: #fff;
-  }
-  .stop.exp::after {
-    content: "";
-    position: absolute;
-    top: 13px;
-    left: 0;
-    right: 0;
-    height: 10px;
-    border-top: 1px dashed rgb(21 21 21 / 0.45);
-    border-bottom: 1px dashed rgb(21 21 21 / 0.45);
-    background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 16px);
-  }
-  .stop.exp::before {
-    z-index: 1;
-    top: 11px;
-    left: 14px;
-    width: 14px;
-    height: 14px;
-    border: 3px solid var(--color-ink);
-    border-radius: 50%;
-    background: var(--color-paper);
-  }
-  .t {
-    display: block;
-    padding-left: 12px;
-  }
-  .xn {
-    display: inline-flex;
+  .secondary {
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
-    margin-top: 4px;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 14px;
+  }
+  .sec-label {
     color: var(--color-grey);
     font-family: var(--font-mono);
     font-size: 11.5px;
-    font-weight: 500;
-    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
-  .t > .xn {
-    display: flex;
+  .sec-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
   }
-  @media (max-width: 960px) {
-    .guides {
-      grid-template-columns: 1fr;
+  .sec-pills li {
+    padding: 2px 8px 1px;
+    border: 1px dashed var(--color-grey);
+    background: var(--color-paper);
+    color: var(--color-ink-soft);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 1080px) {
+    .matrix {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .guide {
+    .group:nth-child(3n) {
+      border-right: 1px solid var(--color-hair);
+    }
+    .group:nth-child(2n) {
+      border-right: 0;
+    }
+    .group:nth-last-child(-n + 3) {
       border-bottom: 1px solid var(--color-hair);
     }
-    .guide:last-child {
+    .group:nth-last-child(-n + 2) {
       border-bottom: 0;
     }
-    .guide-head {
-      flex-wrap: wrap;
-      padding-top: 20px;
+  }
+  @media (max-width: 700px) {
+    .matrix {
+      grid-template-columns: 1fr;
     }
-    .track {
-      flex-wrap: wrap;
-      gap: 10px 18px;
-      padding: 10px 0 4px 42px;
+    .group {
+      padding: 18px 16px;
+      border-right: 0 !important;
+      border-bottom: 1px solid var(--color-hair) !important;
     }
-    .track::before,
-    .track.has-exp::before {
-      top: 0;
-      bottom: 0;
-      left: 10px;
-      right: auto;
-      width: 12px;
-      height: auto;
-    }
-    .guide[data-line="6"] .track::before,
-    .guide[data-line="7"] .track::before {
-      box-shadow: inset 1px 0 0 rgb(21 21 21 / 0.2), inset -1px 0 0 rgb(21 21 21 / 0.2);
-    }
-    .track::after,
-    .stop::before,
-    .stop.exp::after {
-      display: none;
-    }
-    .stop {
-      flex: none;
-      padding: 0;
-    }
-    .t {
-      padding-left: 0;
-    }
-    .stop.x .t,
-    .stop.exp .t {
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .stop.x .t::before {
-      content: "";
-      order: -1;
-      width: 14px;
-      height: 20px;
-      border: 3px solid var(--color-ink);
-      border-radius: 7px;
-      background: #fff;
-    }
-    .stop.exp .t::before {
-      content: "";
-      order: -1;
-      width: 11px;
-      height: 11px;
-      border: 2.5px solid var(--color-ink);
-      border-radius: 50%;
-      background: var(--color-paper);
-    }
-    .t > .xn {
-      display: inline-flex;
-      margin: 0 0 0 2px;
+    .group:last-child {
+      border-bottom: 0 !important;
     }
   }
 </style>

@@ -5,16 +5,16 @@ import SiteSign from '../components/SiteSign.astro';
 import StatusStrip from '../components/StatusStrip.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Terminal from '../components/Terminal.astro';
-import MetroMap from '../components/sections/MetroMap.astro';
+import HeroSummary from '../components/sections/HeroSummary.astro';
 import StationIndex from '../components/sections/StationIndex.astro';
-import Connections from '../components/sections/Connections.astro';
 import LineGuide from '../components/sections/LineGuide.astro';
+import Connections from '../components/sections/Connections.astro';
+import MetroMap from '../components/sections/MetroMap.astro';
 import ServiceNotes from '../components/sections/ServiceNotes.astro';
 import CustomerInfo from '../components/sections/CustomerInfo.astro';
 import { fetchRepos } from '../lib/github';
 
 const projects = await fetchRepos();
-const pins = projects.filter((project) => project.pinned);
 ---
 
 <RootLayout>
@@ -23,10 +23,11 @@ const pins = projects.filter((project) => project.pinned);
   <StatusStrip />
 
   <main id="main-content">
-    <MetroMap pins={pins} />
+    <HeroSummary />
     <StationIndex />
-    <Connections projects={projects} />
     <LineGuide />
+    <Connections projects={projects} />
+    <MetroMap projects={projects} />
     <ServiceNotes />
     <CustomerInfo />
   </main>

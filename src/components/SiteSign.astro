@@ -1,12 +1,12 @@
 ---
 import { PROFILE } from "../lib/data";
-import { LINES, MAP_LINES } from "../lib/metro";
 
 const links = [
-  { href: "#stations", label: "Stations" },
-  { href: "#connections", label: "Connections" },
-  { href: "#lines", label: "Lines" },
-  { href: "#info", label: "Information" },
+  { href: "#experience", label: "Experience" },
+  { href: "#skills", label: "Skills" },
+  { href: "#projects", label: "Projects" },
+  { href: "#map", label: "Career Map" },
+  { href: "#info", label: "Contact" },
 ];
 
 // Split PROFILE.headline on "|" and "·" so station signage uses uniform centred CSS dots.
@@ -16,7 +16,7 @@ const subtitleParts = PROFILE.headline
   .filter(Boolean);
 ---
 
-<header class="sign">
+<header class="sign" id="top">
   <div class="sign-inner">
     <div>
       <h1>{PROFILE.name}</h1>
@@ -25,26 +25,21 @@ const subtitleParts = PROFILE.headline
       </p>
     </div>
     <div class="sign-side">
-      <!-- Each roundel is a label for the map's line filter, so it works without JavaScript. -->
-      <div class="routes">
-        <span class="routes-label">Lines</span>
-        {MAP_LINES.map((id) => (
-          <label for={`line-${id}`} class="bullet" data-line={id} aria-hidden="true">
-            <span class="bullet-tip" title={`Highlight the ${LINES[id].name} line`}>{id}</span>
-          </label>
-        ))}
-        <label for="line-all" class="routes-reset" aria-hidden="true">
-          <span title="Show all lines">All ×</span>
-        </label>
-      </div>
       <nav aria-label="Primary navigation">
         {links.map((link) => (
-          <a href={link.href}>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v12M4 10l6 6 6-6" /></svg>{link.label}
-          </a>
+          <a href={link.href}>{link.label}</a>
         ))}
         <a href="/resume/" class="nav-resume" data-track-event="cta_click" data-track-label="nav_resume">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M10 4l6 6-6 6" /></svg>Resume
+          Resume <span aria-hidden="true">→</span>
+        </a>
+        <a
+          href="/cv_jonathan_peris.pdf"
+          download="Jonathan-Peris-Resume.pdf"
+          class="nav-pdf"
+          data-track-event="cta_click"
+          data-track-label="nav_pdf"
+        >
+          PDF <span aria-hidden="true">↓</span>
         </a>
       </nav>
     </div>
@@ -70,126 +65,65 @@ const subtitleParts = PROFILE.headline
   }
   .sign-inner {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    gap: 24px;
+    gap: 20px 32px;
     max-width: var(--max);
     margin: 0 auto;
-    padding: 28px var(--pad) 22px;
+    padding: 26px var(--pad) 20px;
   }
   h1 {
     padding-top: var(--overpass-cap-shift);
-    font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.875rem);
+    font-size: clamp(2.25rem, 1.4rem + 3vw, 4.1rem);
     font-weight: 800;
-    letter-spacing: -0.018em;
-    line-height: 0.92;
+    letter-spacing: -0.02em;
+    line-height: 0.94;
     text-wrap: balance;
   }
   .sub {
-    margin-top: 12px;
+    margin-top: 10px;
     color: var(--color-sign-ink);
-    font-size: 19px;
+    font-size: 16.5px;
     font-weight: 500;
-    line-height: 1.38;
+    line-height: 1.42;
+    max-width: 780px;
   }
   .sub strong {
     color: #fff;
     font-weight: 800;
   }
   .sub .dsep {
-    margin: 0 0.45rem;
+    margin: 0 0.42rem;
     background: var(--color-sign-muted);
-  }
-  .routes {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .routes-label {
-    margin-right: 4px;
-    color: var(--color-sign-muted);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    user-select: none;
-  }
-  .routes .bullet {
-    position: relative;
-    font-size: 22px;
-    cursor: pointer;
-    transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.15s ease;
-  }
-  .bullet-tip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-  }
-  /* Invisible hit pad keeps touch targets >= 42px without inflating the visible roundel. */
-  .routes .bullet::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-  }
-  .routes .bullet:hover {
-    transform: translateY(-2px);
-  }
-  .routes-reset {
-    position: relative;
-    display: none;
-    align-items: center;
-    margin-left: 4px;
-    padding: 4px 10px 3px;
-    border: 1px solid rgb(255 255 255 / 0.45);
-    border-radius: 99px;
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    line-height: 1;
-    cursor: pointer;
-    user-select: none;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  }
-  .routes-reset::after {
-    content: "";
-    position: absolute;
-    inset: -6px;
-  }
-  .routes-reset:hover {
-    border-color: #fff;
-    background: #fff;
-    color: var(--color-sign);
   }
   nav {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 22px;
-    margin-top: 16px;
-    font-size: 15px;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    font-size: 14.5px;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.015em;
   }
   nav a {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 5px;
     padding-bottom: 2px;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
   }
   nav a:hover {
     border-color: #fff;
   }
   nav a.nav-resume {
-    padding: 4px 11px 3px;
-    border: 1px solid rgb(255 255 255 / 0.4);
+    padding: 5px 12px 4px;
+    border: 1.5px solid rgb(255 255 255 / 0.48);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
   nav a.nav-resume:hover {
@@ -197,35 +131,42 @@ const subtitleParts = PROFILE.headline
     background: #fff;
     color: var(--color-sign);
   }
-  nav svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3;
-    stroke-linecap: square;
+  nav a.nav-pdf {
+    padding: 5px 12px 4px;
+    border: 1.5px solid var(--color-line-1);
+    background: var(--color-line-1);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
-  @media (max-width: 760px) {
+  nav a.nav-pdf:hover {
+    border-color: #fff;
+    background: #fff;
+    color: var(--color-sign);
+  }
+  @media (max-width: 1100px) {
     .sign-inner {
       grid-template-columns: 1fr;
       gap: 16px;
-      padding: 26px var(--pad) 20px;
+    }
+    nav {
+      justify-content: flex-start;
+    }
+  }
+  @media (max-width: 760px) {
+    .sign-inner {
+      padding: 24px var(--pad) 18px;
     }
     .sub {
-      font-size: 16px;
-      line-height: 1.38;
+      font-size: 15px;
+      line-height: 1.4;
     }
-    .routes {
-      justify-content: flex-start;
-      gap: 10px;
-    }
-    .routes .bullet { font-size: 17px; }
     nav {
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      gap: 8px 16px;
-      margin-top: 12px;
-      font-size: 14px;
+      gap: 8px 14px;
+      font-size: 13.5px;
     }
   }
 </style>

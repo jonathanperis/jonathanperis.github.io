@@ -1,7 +1,7 @@
 ---
 import RouteBullet from "../RouteBullet.astro";
 import SectionHead from "../SectionHead.astro";
-import { EDUCATION } from "../../lib/data";
+import { EDUCATION, LANGUAGES_SPOKEN, type ExperienceBullet } from "../../lib/data";
 import { LINES, MAP_LINES, STATIONS, TERMINUS, stationPeriod, stationTags, type LineId } from "../../lib/metro";
 
 /** Lines drawn in the vertical strip, matching the map bundle order (Architecture, Azure, Career, .NET). */
@@ -14,12 +14,17 @@ const STRIP: Array<{ line: LineId; slot: number }> = [
 
 const newestFirst = [...STATIONS].reverse();
 
-// Span [newestIdx, oldestIdx] per line so pass-through lines (e.g. Line 4 across T-Systems 2023) remain continuous.
+// Core senior engineering roles (2018–Present: Derivative Path, T-Systems 2023, KnowFully, XP Inc., T-Systems 2018–2021).
+const CORE_COUNT = 5;
+const coreStations = newestFirst.slice(0, CORE_COUNT);
+const earlierStations = newestFirst.slice(CORE_COUNT);
+
+// Span [newestIdx, oldestIdx] per line across core stations so pass-through lines stay continuous.
 const lineRanges = new Map<LineId, { newest: number; oldest: number }>();
 for (const { line } of STRIP) {
   let newest = -1;
   let oldest = -1;
-  newestFirst.forEach((station, idx) => {
+  coreStations.forEach((station, idx) => {
     if (!station.lines.includes(line)) return;
     if (newest === -1) newest = idx;
     oldest = idx;
@@ -27,14 +32,14 @@ for (const { line } of STRIP) {
   if (newest !== -1) lineRanges.set(line, { newest, oldest });
 }
 
-const rows = newestFirst.map((station, i) => {
+const coreRows = coreStations.map((station, i) => {
   const bars = STRIP.flatMap((entry) => {
     const range = lineRanges.get(entry.line);
     if (!range || i < range.newest || i > range.oldest) return [];
     return [{
       ...entry,
       topCap: i === range.newest,
-      bottomCap: i === range.oldest,
+      bottomCap: i === range.oldest && !earlierStations.some((s) => s.lines.includes(entry.line)),
     }];
   });
   const servedSlots = STRIP.filter(({ line }) => station.lines.includes(line)).map(({ slot }) => slot);
@@ -44,18 +49,31 @@ const rows = newestFirst.map((station, i) => {
     bars,
     capsule: { min: Math.min(...servedSlots), max: Math.max(...servedSlots) },
     from,
-    to: to === "Present" ? "present" : to,
+    to: to === "Present" ? "Present" : to,
     isNow: station === TERMINUS,
   };
 });
+
+const earlierRows = earlierStations.map((station) => {
+  const [from, to] = stationPeriod(station);
+  return {
+    station,
+    period: `${from} — ${to}`,
+    role: station.roles[0],
+  };
+});
+
+/** Fallback sentence split when a role has no explicit bullets array. */
+const roleBullets = (role: { description: string; bullets?: ExperienceBullet[] }): ExperienceBullet[] =>
+  role.bullets ?? role.description.split(/(?<=\.)\s+(?=[A-Z])/).map((text) => ({ text }));
 ---
 
-<section id="stations" class="page-section" aria-labelledby="stations-heading">
-  <SectionHead id="stations-heading" title="Station Index" line={1} note="Newest first · tap a station on the map to jump here" />
+<section id="experience" class="page-section" aria-labelledby="experience-heading">
+  <SectionHead id="experience-heading" title="Experience" line={1} note="Career impact · 2018–Present in full · earlier roles below" />
 
-  <!-- Pure-CSS active line filter ribbon; revealed when any #line-1..5 radio is checked. -->
+  <!-- Pure-CSS active line filter ribbon; revealed when any #line-1..5 radio is checked on the Career System Map. -->
   <div class="filter-bar" role="status" aria-live="polite">
-    <span class="filter-label">Active line</span>
+    <span class="filter-label">Active map filter</span>
     {MAP_LINES.map((id) => (
       <span class="filter-pill" data-active-line={id}>
         <RouteBullet line={id} size={13} />
@@ -67,7 +85,7 @@ const rows = newestFirst.map((station, i) => {
   </div>
 
   <ol class="stations">
-    {rows.map(({ station, bars, capsule, from, to, isNow }) => {
+    {coreRows.map(({ station, bars, capsule, from, to, isNow }) => {
       const stationLines = station.lines.join(" ");
       return (
         <li id={`stn-${station.id}`} class:list={["stn", { now: isNow }]}>
@@ -91,17 +109,23 @@ const rows = newestFirst.map((station, i) => {
             <p class="yrm">{from} — {to}</p>
             <div class="title-row">
               <h3>{station.name}</h3>
-              {isNow && <span class="here"><span class="here-dot" aria-hidden="true"></span>You are here</span>}
+              {isNow && <span class="here"><span class="here-dot" aria-hidden="true"></span>Current</span>}
             </div>
             {station.roles.map((role) => (
               <div class="role-entry">
                 <p class="role">
-                  {role.title}
+                  <strong>{role.title}</strong>
                   {station.roles.length > 1 && <span><b class="dsep">·</b>{role.period}</span>}
                   {role.location.split(" · ").map((part) => <span><b class="dsep">·</b>{part}</span>)}
-                  {role.employment && <span><b class="dsep">·</b>{role.employment}</span>}
                 </p>
-                <p class="desc">{role.description}</p>
+                <ul class="impact-bullets">
+                  {roleBullets(role).map((point) => (
+                    <li>
+                      {point.lead && <strong class="bullet-lead">{point.lead} </strong>}
+                      {point.text}
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
@@ -109,18 +133,61 @@ const rows = newestFirst.map((station, i) => {
             <div class="lines">
               {station.lines.map((line) => <RouteBullet line={line} size={13} label={`Line ${line}`} />)}
             </div>
-            <p class="via">{stationTags(station).join(" · ")}</p>
+            <ul class="tag-pills" aria-label={`Technologies used at ${station.name}`}>
+              {stationTags(station).map((tag) => <li>{tag}</li>)}
+            </ul>
           </div>
         </li>
       );
     })}
   </ol>
 
-  <div class="depot">
-    <span class="k">Depot</span>
-    <span class="depot-track" aria-hidden="true"><span class="depot-sq"></span></span>
-    <p class="depot-info"><b>{EDUCATION.institution.split(" — ")[0]}</b> — {EDUCATION.degree}, {EDUCATION.field}, {EDUCATION.period}</p>
-    <a href="#map" class="map-back">↑ System map</a>
+  <div class="earlier-wrap">
+    <div class="earlier-head">
+      <span class="k">Earlier Experience (2008 — 2018)</span>
+      <span class="earlier-note">.NET foundations (2013–2018) &amp; IT / e-learning support (2008–2013)</span>
+    </div>
+    <ol class="earlier-list">
+      {earlierRows.map(({ station, period, role }) => {
+        const stationLines = station.lines.join(" ");
+        return (
+          <li id={`stn-${station.id}`} class="earlier-item" data-lines={stationLines}>
+            <span class="earlier-period">{period}</span>
+            <div class="earlier-body">
+              <p class="earlier-title">
+                <strong>{role.title}</strong>
+                <span class="earlier-org"><b class="dsep">·</b>{station.name}</span>
+                {role.employment === "Internship" && <span class="earlier-badge">Internship</span>}
+              </p>
+              <p class="earlier-desc">{role.description}</p>
+            </div>
+            <span class="earlier-tags">{role.tags.join(" · ")}</span>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+
+  <div class="edu-bar">
+    <div class="edu-col">
+      <span class="k">Education</span>
+      <p class="edu-info">
+        <b>{EDUCATION.degree} — {EDUCATION.field}</b>
+        <span><b class="dsep">·</b>{EDUCATION.institution.split(" — ")[0]} ({EDUCATION.period})</span>
+      </p>
+    </div>
+    <div class="lang-col">
+      <span class="k">Languages</span>
+      <p class="edu-info">
+        {LANGUAGES_SPOKEN.map((lang, idx) => (
+          <>
+            {idx > 0 && <b class="dsep">·</b>}
+            <b>{lang.name}:</b> {lang.detail}
+          </>
+        ))}
+      </p>
+    </div>
+    <a href="#map" class="map-back">Career Map ↓</a>
   </div>
 </section>
 
@@ -197,11 +264,11 @@ const rows = newestFirst.map((station, i) => {
   .stn {
     position: relative;
     display: grid;
-    grid-template-columns: 150px 96px 1fr 260px;
+    grid-template-columns: 146px 94px 1fr 270px;
     scroll-margin-top: 16px;
   }
-  /* Arriving from the map: persistent framing works under reduced motion; brief flash layers on when motion is allowed. */
-  .stn:target {
+  .stn:target,
+  .earlier-item:target {
     box-shadow: inset 4px 0 0 var(--color-ink);
     background: var(--color-paper-tint, #f3f1ea);
   }
@@ -210,7 +277,8 @@ const rows = newestFirst.map((station, i) => {
   }
   @media (prefers-reduced-motion: no-preference) {
     .stn:target .body,
-    .stn:target .side {
+    .stn:target .side,
+    .earlier-item:target {
       animation: arrive 1.6s ease-out;
     }
   }
@@ -218,9 +286,9 @@ const rows = newestFirst.map((station, i) => {
     from { background: var(--color-highlight, #ffd94d); }
   }
   .yr {
-    padding: 21px 22px 0 0;
+    padding: 21px 20px 0 0;
     font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     text-align: right;
   }
@@ -228,7 +296,7 @@ const rows = newestFirst.map((station, i) => {
     display: block;
     margin-top: 3px;
     color: var(--color-grey);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 400;
   }
   .strip {
@@ -264,11 +332,11 @@ const rows = newestFirst.map((station, i) => {
     background: #fff;
   }
   .body {
-    padding: 15px 0 17px 6px;
+    padding: 16px 0 20px 6px;
     border-bottom: 1px solid var(--color-hair);
   }
   .now .body {
-    padding-top: 12px;
+    padding-top: 14px;
   }
   .stn:last-child .body,
   .stn:last-child .side {
@@ -281,13 +349,13 @@ const rows = newestFirst.map((station, i) => {
     gap: 6px 12px;
   }
   h3 {
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 800;
     letter-spacing: -0.012em;
-    line-height: 1.1;
+    line-height: 1.12;
   }
   .now h3 {
-    font-size: 31px;
+    font-size: 28px;
   }
   .here {
     display: inline-flex;
@@ -298,7 +366,7 @@ const rows = newestFirst.map((station, i) => {
     color: #fff;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
   .here-dot {
@@ -315,31 +383,58 @@ const rows = newestFirst.map((station, i) => {
     border-top: 1px dashed var(--color-hair);
   }
   .role {
-    margin-top: 6px;
+    margin-top: 5px;
     font-size: 15.5px;
-    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .role strong {
+    font-weight: 700;
   }
   .role span {
     color: var(--color-grey);
     font-weight: 500;
   }
-  .desc {
-    max-width: 780px;
-    margin-top: 4px;
+  .impact-bullets {
+    max-width: 760px;
+    margin-top: 8px;
+    padding: 0;
+    list-style: none;
+  }
+  .impact-bullets li {
+    position: relative;
+    padding-left: 15px;
+    margin-top: 5px;
     color: var(--color-ink-soft, #2a2a28);
-    font-size: 15.5px;
-    line-height: 1.45;
+    font-size: 15px;
+    line-height: 1.48;
+  }
+  .impact-bullets li:first-child {
+    margin-top: 0;
+  }
+  .bullet-lead {
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .impact-bullets li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.56em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-line-1);
   }
   .yrm {
     display: none;
     margin-bottom: 4px;
     color: var(--color-grey);
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
   }
   .side {
-    padding: 20px 0 0 24px;
+    padding: 18px 0 18px 24px;
     border-bottom: 1px solid var(--color-hair);
   }
   .lines {
@@ -347,76 +442,155 @@ const rows = newestFirst.map((station, i) => {
     flex-wrap: wrap;
     gap: 5px;
   }
-  .via {
+  .tag-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
     margin-top: 10px;
-    color: var(--color-grey);
+    list-style: none;
+  }
+  .tag-pills li {
+    padding: 2px 7px 1px;
+    border: 1px solid var(--color-hair);
+    background: var(--color-card);
+    color: var(--color-ink-soft);
     font-family: var(--font-mono);
-    font-size: 12.5px;
-    line-height: 1.6;
-  }
-  .depot {
-    --strip-x0: 6px;
-    --strip-pitch: 16px;
-    --bar-w: 10px;
-    display: grid;
-    grid-template-columns: 150px 96px 1fr auto;
-    align-items: baseline;
-    padding: 12px 0;
-    border-top: 2px solid var(--color-ink);
-    font-size: 15px;
-  }
-  .depot .k {
-    padding-top: 2px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-  .depot-track {
-    position: relative;
-    align-self: stretch;
-  }
-  .depot-sq {
-    position: absolute;
-    top: 50%;
-    left: calc(var(--strip-x0) + 2 * var(--strip-pitch) + var(--bar-w) / 2 - 6px);
-    width: 12px;
-    height: 12px;
-    transform: translateY(-50%);
-    border: 2.5px solid var(--color-ink);
-    background: #fff;
-  }
-  .depot-sq::after {
-    content: "";
-    position: absolute;
-    inset: 2px;
-    border-radius: 50%;
-    background: var(--color-ink);
-  }
-  .depot-info {
-    padding-left: 6px;
-  }
-  .depot b {
-    font-weight: 800;
-  }
-  .map-back {
-    padding-left: 16px;
-    color: var(--color-grey);
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    font-weight: 700;
-    white-space: nowrap;
-    text-decoration: none;
-  }
-  .map-back:hover,
-  .map-back:focus-visible {
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.45;
   }
 
-  /* ── Tablet: prevent the 4-column grid from crushing .body between 761px and 1024px ── */
+  /* ── Compact Earlier Experience (2008–2018) ── */
+  .earlier-wrap {
+    margin-top: 0;
+    border: 2px solid var(--color-ink);
+    background: var(--color-card);
+  }
+  .earlier-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 10px 18px 8px;
+    border-bottom: 1px solid var(--color-hair);
+    background: var(--color-paper-tint);
+  }
+  .k {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+  .earlier-note {
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .earlier-list {
+    list-style: none;
+  }
+  .earlier-item {
+    display: grid;
+    grid-template-columns: 165px 1fr 250px;
+    align-items: baseline;
+    gap: 6px 20px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--color-hair);
+    scroll-margin-top: 16px;
+  }
+  .earlier-item:last-child {
+    border-bottom: 0;
+  }
+  .earlier-period {
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .earlier-title {
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+  .earlier-title strong {
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  .earlier-org {
+    color: var(--color-line-1);
+    font-weight: 600;
+  }
+  .earlier-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 6px;
+    border: 1px solid var(--color-hair);
+    background: var(--color-paper);
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .earlier-desc {
+    margin-top: 2px;
+    color: var(--color-ink-soft);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .earlier-tags {
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.45;
+    text-align: right;
+  }
+
+  /* ── Education & Languages footer strip ── */
+  .edu-bar {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr auto;
+    align-items: center;
+    gap: 12px 28px;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border: 2px solid var(--color-ink);
+    background: var(--color-paper-tint);
+  }
+  .edu-col,
+  .lang-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .edu-info {
+    font-size: 14.5px;
+    line-height: 1.4;
+    color: var(--color-ink-soft);
+  }
+  .edu-info b {
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .map-back {
+    padding: 6px 12px 5px;
+    border: 1.5px solid var(--color-ink);
+    background: var(--color-card);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .map-back:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
   @media (max-width: 1024px) {
     .stn {
       grid-template-columns: 120px 84px 1fr;
@@ -436,8 +610,19 @@ const rows = newestFirst.map((station, i) => {
       grid-column: 3;
       padding: 0 0 18px 6px;
     }
-    .depot {
-      grid-template-columns: 120px 84px 1fr auto;
+    .earlier-item {
+      grid-template-columns: 150px 1fr;
+    }
+    .earlier-tags {
+      grid-column: 2;
+      text-align: left;
+    }
+    .edu-bar {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .map-back {
+      justify-self: start;
     }
   }
 
@@ -465,38 +650,29 @@ const rows = newestFirst.map((station, i) => {
     }
     .body,
     .now .body {
-      padding: 18px 0 10px 4px;
+      padding: 16px 0 10px 4px;
       border-bottom: 0;
     }
     .side {
       grid-column: 2;
-      padding: 0 0 20px 4px;
+      padding: 0 0 18px 4px;
     }
     .yrm {
       display: block;
     }
-    h3 { font-size: 23px; }
-    .now h3 { font-size: 27px; }
-    .depot {
-      --strip-x0: 8px;
-      --strip-pitch: 13px;
-      --bar-w: 8px;
-      grid-template-columns: 64px 1fr;
-      gap: 4px 0;
+    h3 { font-size: 21px; }
+    .now h3 { font-size: 25px; }
+    .earlier-head,
+    .earlier-item {
+      padding-left: 14px;
+      padding-right: 14px;
     }
-    .depot-track {
+    .earlier-item {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .earlier-tags {
       grid-column: 1;
-      grid-row: 1 / 4;
-    }
-    .depot .k,
-    .depot-info {
-      grid-column: 2;
-      padding-left: 4px;
-    }
-    .map-back {
-      grid-column: 2;
-      justify-self: start;
-      padding: 4px 0 0 4px;
     }
   }
 </style>

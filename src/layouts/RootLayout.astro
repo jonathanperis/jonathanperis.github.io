@@ -3,7 +3,7 @@ import { Font } from 'astro:assets';
 import '../styles/globals.css';
 import Analytics from '../components/Analytics.astro';
 import JsonLd from '../components/JsonLd.astro';
-import { AVAILABILITY, CURRENT_ROLE, PROFILE, SOCIALS, YEARS_OF_EXPERIENCE } from '../lib/data';
+import { CURRENT_ROLE, PROFILE, SOCIALS, YEARS_OF_EXPERIENCE } from '../lib/data';
 
 interface Props {
   title?: string;
@@ -18,8 +18,8 @@ interface Props {
 const company = CURRENT_ROLE?.company;
 
 const {
-  title = `${PROFILE.name} — ${PROFILE.title} | .NET · C# · Azure`,
-  description = `${PROFILE.title}${company ? ` at ${company}` : ''}: .NET, C# and Azure backends for fintech with CQRS, DDD and microservices. ${YEARS_OF_EXPERIENCE} years. ${AVAILABILITY.short}.`,
+  title = `${PROFILE.name} — ${PROFILE.title} | C# · .NET · Azure · Fintech`,
+  description = `${PROFILE.title}${company ? ` at ${company}` : ''}: C#, .NET 8, ASP.NET Core, Microsoft Azure & SQL Server backends for US fintech with CQRS, DDD & microservices. ${YEARS_OF_EXPERIENCE} yrs Senior/Principal .NET & Azure. Remote from Brazil (US timezone overlap).`,
   canonical = '/',
   page = 'home',
   noindex = false,
@@ -38,8 +38,8 @@ const [firstName, ...lastNames] = PROFILE.name.split(' ');
 const username = PROFILE.github.split('/').pop();
 
 const keywords = [
-  PROFILE.name, PROFILE.title, '.NET', 'C#', 'ASP.NET Core', 'Azure', 'Azure DevOps', 'Fintech',
-  'Backend Architecture', 'Microservices', 'CQRS', 'DDD', 'Clean Architecture', 'Blazor', 'Remote',
+  PROFILE.name, PROFILE.title, '.NET', '.NET 8', 'C#', 'ASP.NET Core', 'Azure', 'SQL Server', 'Azure DevOps', 'Fintech',
+  'Backend Architecture', 'Microservices', 'CQRS', 'DDD', 'Clean Architecture', 'Blazor', 'Angular', 'AI-Assisted Engineering', 'Remote',
 ].join(', ');
 ---
 

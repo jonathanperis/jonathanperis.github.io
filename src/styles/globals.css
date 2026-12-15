@@ -72,7 +72,7 @@ body {
 /* Matte dark-signage surfaces switch to a high-contrast yellow focus ring (#ffd94d on #161616 = 13.29:1). */
 .sign,
 .section-head,
-#connections .board,
+#projects .board,
 .terminal-dialog,
 .toolbar {
   --focus-ring: var(--color-highlight);
@@ -130,7 +130,7 @@ body {
 /* Flat enamel inset rims lift dark roundels off #161616 signage and bright yellow Line 6 off light cards. */
 .sign .bullet,
 .section-head .bullet,
-#connections .board .bullet {
+#projects .board .bullet {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
 }
 .bullet[data-line="6"] {
@@ -309,32 +309,4 @@ body {
 }
 .metro {
   --dim: 0.12;
-}
-
-/* SiteSign roundel filter feedback: ring the active line, dim inactive ones, and reveal the reset pill. */
-:root:has(#line-1:checked) .sign .routes .bullet:not([data-line="1"]),
-:root:has(#line-2:checked) .sign .routes .bullet:not([data-line="2"]),
-:root:has(#line-3:checked) .sign .routes .bullet:not([data-line="3"]),
-:root:has(#line-4:checked) .sign .routes .bullet:not([data-line="4"]),
-:root:has(#line-5:checked) .sign .routes .bullet:not([data-line="5"]) {
-  opacity: 0.38;
-  transform: scale(0.92);
-}
-:root:has(#line-1:checked) .sign .routes .bullet:not([data-line="1"]):hover,
-:root:has(#line-2:checked) .sign .routes .bullet:not([data-line="2"]):hover,
-:root:has(#line-3:checked) .sign .routes .bullet:not([data-line="3"]):hover,
-:root:has(#line-4:checked) .sign .routes .bullet:not([data-line="4"]):hover,
-:root:has(#line-5:checked) .sign .routes .bullet:not([data-line="5"]):hover {
-  opacity: 0.82;
-  transform: translateY(-2px);
-}
-:root:has(#line-1:checked) .sign .routes .bullet[data-line="1"],
-:root:has(#line-2:checked) .sign .routes .bullet[data-line="2"],
-:root:has(#line-3:checked) .sign .routes .bullet[data-line="3"],
-:root:has(#line-4:checked) .sign .routes .bullet[data-line="4"],
-:root:has(#line-5:checked) .sign .routes .bullet[data-line="5"] {
-  box-shadow: 0 0 0 2px var(--color-sign), 0 0 0 4px #fff;
-}
-:root:has(#line-1:checked, #line-2:checked, #line-3:checked, #line-4:checked, #line-5:checked) .sign .routes-reset {
-  display: inline-flex;
 }
