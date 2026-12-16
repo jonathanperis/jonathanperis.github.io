@@ -16,7 +16,9 @@ export type Experience = {
   tags: string[];
 };
 
+/** Years in Senior / Principal .NET & Azure roles (since Sep 2018); total C#/.NET & SQL Server is TOTAL_NET_YEARS. */
 export const YEARS_OF_EXPERIENCE = "7+";
+export const TOTAL_NET_YEARS = "12+";
 
 const ADDRESS = {
   locality: "Itanhaém",
@@ -38,7 +40,7 @@ export const PROFILE = {
   linkedin: "linkedin.com/in/jonathan-peris",
   website: "jonathanperis.dev",
   summary:
-    `Senior/Staff Software Engineer with ${YEARS_OF_EXPERIENCE} years of Senior/Principal .NET & Azure experience (12+ years in C#/.NET) designing, building, and modernizing mission-critical backend and full-stack systems in C# / .NET, Microsoft Azure, and SQL Server. Proven track record in US fintech and enterprise platforms where correctness matters — currently building General Ledger, Hedge Accounting, and Fiscal Calendar modules at Derivative Path, and previously maintaining Brazil–US international wire-transfer microservices at XP Inc. Deep expertise in CQRS, DDD, Microservices, Clean/Hexagonal Architecture, T-SQL performance tuning, automated testing (xUnit), and daily AI-assisted engineering workflows (Claude Code, OpenAI Codex, GitHub Copilot, MCP).`,
+    `Senior/Staff Software Engineer with ${YEARS_OF_EXPERIENCE} years of Senior/Principal .NET & Azure experience (${TOTAL_NET_YEARS} years in C#/.NET) designing, building, and modernizing mission-critical backend and full-stack systems in C# / .NET, Microsoft Azure, and SQL Server. Proven track record in US fintech and enterprise platforms where correctness matters — currently building General Ledger, Hedge Accounting, and Fiscal Calendar modules at Derivative Path, and previously maintaining Brazil–US international wire-transfer microservices at XP Inc. Deep expertise in CQRS, DDD, Microservices, Clean/Hexagonal Architecture, T-SQL performance tuning, automated testing (xUnit), and daily AI-assisted engineering workflows (Claude Code, OpenAI Codex, GitHub Copilot, MCP).`,
 };
 
 export const AVAILABILITY = {
@@ -58,7 +60,7 @@ export const LANGUAGES_SPOKEN = [
 
 export const RESUME_HIGHLIGHTS = [
   {
-    title: `${YEARS_OF_EXPERIENCE} Yrs Sr/Principal · 12+ Yrs .NET`,
+    title: `${YEARS_OF_EXPERIENCE} Yrs Sr/Principal · ${TOTAL_NET_YEARS} Yrs .NET`,
     detail: "C#, .NET 8 / Core / Framework, ASP.NET Core, SQL Server / T-SQL, CQRS & Microservices",
   },
   {
@@ -75,8 +77,8 @@ export const RECRUITER_SNAPSHOT = [
   {
     line: 2 as const,
     kicker: "Core Stack",
-    title: `${YEARS_OF_EXPERIENCE} Years · .NET & SQL`,
-    detail: "C#, .NET 8 / Core / Framework, ASP.NET Core, EF Core, SQL Server (7+ yrs)",
+    title: `${TOTAL_NET_YEARS} Years · .NET & SQL`,
+    detail: `C#, .NET 8 / Core / Framework, ASP.NET Core, EF Core, SQL Server (${YEARS_OF_EXPERIENCE} yrs Sr/Principal)`,
   },
   {
     line: 1 as const,
@@ -299,7 +301,7 @@ export const SKILLS_MATRIX: SkillMatrixGroup[] = [
     id: "backend",
     line: 2,
     title: "Backend & .NET",
-    level: "Primary · 7+ yrs",
+    level: "Primary · 12+ yrs",
     items: [
       "C#",
       ".NET 8 / .NET Core",
@@ -340,7 +342,7 @@ export const SKILLS_MATRIX: SkillMatrixGroup[] = [
     id: "databases",
     line: 7,
     title: "Databases & Messaging",
-    level: "7+ yrs SQL",
+    level: "12+ yrs SQL",
     items: [
       "SQL Server",
       "T-SQL",
@@ -411,11 +413,11 @@ export const EXPERIENCES: Experience[] = [
     location: "New York, US · Remote",
     employment: "Full-time",
     description:
-      "Backend and full-stack engineer on the CAAR team building General Ledger, Hedge Accounting, and Fiscal Calendar modules for DerivativeEDGE, a US financial platform managing billions in notional value. Deliver double-entry financial reporting, period-close, and hedge accounting workflows on .NET 8, ASP.NET Core, CQRS, Clean Architecture, SQL Server (T-SQL), and Angular. Partner daily with US product, accounting, and engineering stakeholders via Azure DevOps CI/CD, code reviews, xUnit verification, and AI-assisted testing and refactoring pipelines.",
+      "Backend and full-stack engineer building General Ledger, Hedge Accounting, and Fiscal Calendar modules for DerivativeEDGE, a US financial platform managing billions in notional value. Deliver double-entry financial reporting, period-close, and hedge accounting workflows on .NET 8, ASP.NET Core, CQRS, Clean Architecture, SQL Server (T-SQL), and Angular. Partner daily with US product, accounting, and engineering stakeholders via Azure DevOps CI/CD, code reviews, xUnit verification, and AI-assisted testing and refactoring pipelines.",
     bullets: [
       {
         lead: "Core Financial Modules:",
-        text: "Backend and full-stack engineer on the CAAR team building General Ledger, Hedge Accounting, and Fiscal Calendar modules for DerivativeEDGE, a US financial platform managing billions in notional value.",
+        text: "Backend and full-stack engineer building General Ledger, Hedge Accounting, and Fiscal Calendar modules for DerivativeEDGE, a US financial platform managing billions in notional value.",
       },
       {
         lead: "Auditable Accounting Architecture:",
