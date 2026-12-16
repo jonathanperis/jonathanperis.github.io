@@ -78,7 +78,7 @@ export const RECRUITER_SNAPSHOT = [
     line: 2 as const,
     kicker: "Core Stack",
     title: `${TOTAL_NET_YEARS} Years · .NET & SQL`,
-    detail: `C#, .NET 8 / Core / Framework, ASP.NET Core, EF Core, SQL Server (${YEARS_OF_EXPERIENCE} yrs Sr/Principal)`,
+    detail: `${YEARS_OF_EXPERIENCE} yrs Sr/Principal · C#, .NET 8 / Core / Framework, ASP.NET Core, EF Core, SQL Server`,
   },
   {
     line: 1 as const,
