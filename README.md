@@ -102,4 +102,4 @@ The manifest supplies app metadata and icons; offline behavior is not implemente
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+Site source code, components, and tooling: MIT — see [LICENSE](LICENSE). Personal content, biography, CV (`public/cv_jonathan_peris.pdf`), photographs, and social share cards: **All rights reserved** — see [CONTENT-LICENSE.md](CONTENT-LICENSE.md).
