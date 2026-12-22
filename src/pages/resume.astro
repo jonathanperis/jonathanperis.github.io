@@ -11,7 +11,6 @@ import {
   PROFILE,
   RESUME_HIGHLIGHTS,
   SKILLS,
-  TOTAL_NET_YEARS,
   YEARS_OF_EXPERIENCE,
   type ExperienceBullet,
 } from '../lib/data';
@@ -44,7 +43,7 @@ const skillRows = [
   },
   {
     label: 'Cloud & DevOps',
-    value: 'Microsoft Azure (App Service, Azure Functions, Service Bus, Key Vault, Entra ID), Azure DevOps, Docker, Kubernetes, CI/CD',
+    value: 'AWS (SNS, SQS, RDS, CDK), Microsoft Azure (App Service, Functions, Service Bus, Bicep, Key Vault, Entra ID), Azure DevOps, Docker, Kubernetes, CI/CD',
   },
   {
     label: 'Data & Testing',
@@ -73,7 +72,7 @@ const earlierDesc = (description: string) =>
   description.replace(/\s*\(5A Attiva \/ Amil\)\.$/, '.').replace(/\s*\(via SONDA\)\.$/, '.');
 
 // Highlight the years-of-experience phrase in the summary.
-const yearsPhrase = `${YEARS_OF_EXPERIENCE} years of Senior/Principal .NET & Azure experience`;
+const yearsPhrase = `${YEARS_OF_EXPERIENCE} years of experience`;
 const [summaryBefore, summaryAfter] = PROFILE.summary.includes(yearsPhrase)
   ? PROFILE.summary.split(yearsPhrase)
   : [PROFILE.summary, undefined];
@@ -84,7 +83,7 @@ const roleBullets = (exp: { description: string; bullets?: ExperienceBullet[] })
 
 <RootLayout
   title={`Resume — ${PROFILE.name}, ${PROFILE.title}`}
-  description={`Resume of ${PROFILE.name}, ${PROFILE.title}${CURRENT_ROLE ? ` at ${CURRENT_ROLE.company}` : ''}. ${TOTAL_NET_YEARS} years in C#/.NET (${YEARS_OF_EXPERIENCE} yrs Senior/Principal .NET & Azure) across fintech, automotive and edtech. PDF available.`}
+  description={`Resume of ${PROFILE.name}, ${PROFILE.title}${CURRENT_ROLE ? ` at ${CURRENT_ROLE.company}` : ''}. ${YEARS_OF_EXPERIENCE} years in C#/.NET, Azure & AWS across fintech, automotive and edtech. PDF available.`}
   canonical="/resume/"
   page="resume"
 >
@@ -119,7 +118,7 @@ const roleBullets = (exp: { description: string; bullets?: ExperienceBullet[] })
     <header>
       <h1>{PROFILE.name}</h1>
       <p class="role">
-        Senior/Staff .NET Software Engineer<span class="sep">·</span>C#<span class="sep">·</span>ASP.NET Core<span class="sep">·</span>Azure<span class="sep">·</span>SQL Server<span class="sep">·</span>CQRS, DDD, Microservices<span class="sep">·</span>Fintech
+        Senior/Staff .NET Software Engineer<span class="sep">·</span>C#<span class="sep">·</span>ASP.NET Core<span class="sep">·</span>Azure &amp; AWS<span class="sep">·</span>SQL Server<span class="sep">·</span>CQRS, DDD, Microservices<span class="sep">·</span>Fintech
       </p>
       <p class="contact">
         {contactLine1.map(({ label, href }, i) => (

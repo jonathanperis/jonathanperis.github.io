@@ -18,8 +18,8 @@ interface Props {
 const company = CURRENT_ROLE?.company;
 
 const {
-  title = `${PROFILE.name} — ${PROFILE.title} | C# · .NET · Azure · Fintech`,
-  description = `${PROFILE.title}${company ? ` at ${company}` : ''}: C#, .NET 8, ASP.NET Core, Microsoft Azure & SQL Server backends for US fintech with CQRS, DDD & microservices. ${YEARS_OF_EXPERIENCE} yrs Senior/Principal .NET & Azure. Remote from Brazil (US timezone overlap).`,
+  title = `${PROFILE.name} — ${PROFILE.title} | C# · .NET · Azure & AWS · Fintech`,
+  description = `${PROFILE.title}${company ? ` at ${company}` : ''}: C#, .NET 8, ASP.NET Core, Microsoft Azure, AWS & SQL Server backends for US fintech with CQRS, DDD & microservices. ${YEARS_OF_EXPERIENCE} years of experience. Remote from Brazil (US timezone overlap).`,
   canonical = '/',
   page = 'home',
   noindex = false,
@@ -30,7 +30,7 @@ const canonicalUrl = new URL(canonical, Astro.site).href;
 // illustrated portrait stays available as the Person image in the structured data.
 const ogImage = new URL('/share-card.png', Astro.site).href;
 const portraitImage = new URL('/profile-image-sharing.jpeg', Astro.site).href;
-const ogImageAlt = `${PROFILE.name}, ${PROFILE.title}: .NET, C# and Azure. Backend architecture, CQRS, DDD, microservices and fintech. ${PROFILE.website}`;
+const ogImageAlt = `${PROFILE.name}, ${PROFILE.title}: .NET, C#, Azure and AWS. Backend architecture, CQRS, DDD, microservices and fintech. ${PROFILE.website}`;
 
 // X handle (with the leading @) comes from the shared socials list, so a rename is a one-line change in data.ts.
 const xHandle = SOCIALS.find((social) => social.label === 'X')?.handle;
@@ -38,7 +38,7 @@ const [firstName, ...lastNames] = PROFILE.name.split(' ');
 const username = PROFILE.github.split('/').pop();
 
 const keywords = [
-  PROFILE.name, PROFILE.title, '.NET', '.NET 8', 'C#', 'ASP.NET Core', 'Azure', 'SQL Server', 'Azure DevOps', 'Fintech',
+  PROFILE.name, PROFILE.title, '.NET', '.NET 8', 'C#', 'ASP.NET Core', 'Azure', 'AWS', 'AWS CDK', 'Amazon RDS', 'Azure Bicep', 'SQL Server', 'Azure DevOps', 'Fintech',
   'Backend Architecture', 'Microservices', 'CQRS', 'DDD', 'Clean Architecture', 'Blazor', 'Angular', 'AI-Assisted Engineering', 'Remote',
 ].join(', ');
 ---

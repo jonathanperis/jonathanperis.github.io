@@ -1,6 +1,6 @@
 ---
 import RouteBullet from "../RouteBullet.astro";
-import { CURRENT_ROLE, PROFILE, RECRUITER_SNAPSHOT, SOCIALS } from "../../lib/data";
+import { CURRENT_ROLE, PROFILE, RECRUITER_SNAPSHOT, SOCIALS, YEARS_OF_EXPERIENCE } from "../../lib/data";
 
 const linkedin = SOCIALS.find((s) => s.label === "LinkedIn");
 const github = SOCIALS.find((s) => s.label === "GitHub");
@@ -10,13 +10,13 @@ const github = SOCIALS.find((s) => s.label === "GitHub");
   <div class="hero-top">
     <div class="hero-copy">
       <p class="eyebrow">
-        <span>Senior / Staff .NET · C# · Azure · Fintech</span>
+        <span>Senior / Staff .NET · C# · Azure &amp; AWS · Fintech</span>
       </p>
       <h2 id="hero-heading">
-        Production .NET &amp; Azure backend systems built where <em>correctness matters.</em>
+        Production .NET, Azure &amp; AWS backend systems built where <em>correctness matters.</em>
       </h2>
       <p class="lead">
-        <strong>7+ years in Senior/Principal .NET &amp; Azure roles (12+ years in C#/.NET).</strong>{' '}
+        <strong>{YEARS_OF_EXPERIENCE} years of experience in C#/.NET, SQL Server, AWS, and Azure.</strong>{' '}
         Currently building General Ledger, Hedge Accounting, and Fiscal Calendar modules at{' '}
         <strong>{CURRENT_ROLE?.company ?? "Derivative Path"}</strong>, with prior delivery at{' '}
         <strong>T-Systems / Mercedes-Benz</strong>, <strong>KnowFully</strong>, and <strong>XP Inc.</strong>
