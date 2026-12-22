@@ -1,4 +1,4 @@
-import { AVAILABILITY, EXPERIENCES, EXPLORING_LANGUAGES, PROFILE, SKILLS, SKILL_GROUPS, TOTAL_NET_YEARS, YEARS_OF_EXPERIENCE } from "./data";
+import { AVAILABILITY, EXPERIENCES, EXPLORING_LANGUAGES, PROFILE, SKILLS, SKILL_GROUPS, YEARS_OF_EXPERIENCE } from "./data";
 import { LINES, MAP_LINES, TERMINUS, type LineId } from "./metro";
 import type { CommandTable } from "./terminal";
 
@@ -9,7 +9,7 @@ const NEOFETCH = [
   "   ██╗██████╗     jonathan@workstation",
   "   ██║██╔══██╗    runtime:   Astro 7 / static HTML",
   "   ██║██████╔╝    shell:     TypeScript 6.x",
-  `██ ██║██╔═══╝     uptime:    ${TOTAL_NET_YEARS} years in production code (${YEARS_OF_EXPERIENCE} yrs Sr/Principal)`,
+  `██ ██║██╔═══╝     uptime:    ${YEARS_OF_EXPERIENCE} years in production code`,
   `╚███╔╝██║         region:    ${PROFILE.address.country}, remote-first`,
   " ╚══╝ ╚═╝         focus:     backend systems, delivery, reliability",
   "",
@@ -46,7 +46,7 @@ export function buildCommandTable(): CommandTable {
     pwd: ["/home/jonathan/portfolio"],
     ls: ["availability.txt  architecture/  experience.log  projects/  resume.pdf"],
     "cat availability.txt": [AVAILABILITY.full],
-    about: ["", `  ${PROFILE.name}`, `  ${PROFILE.headline}`, `  ${TOTAL_NET_YEARS} years · C# and .NET (${YEARS_OF_EXPERIENCE} yrs Sr/Principal .NET & Azure)`, `  Systems & personal projects: ${EXPLORING_LANGUAGES.join(", ")}`, `  Remote from ${PROFILE.address.country}`, ""],
+    about: ["", `  ${PROFILE.name}`, `  ${PROFILE.headline}`, `  ${YEARS_OF_EXPERIENCE} years · C#/.NET, SQL Server, Azure & AWS`, `  Systems & personal projects: ${EXPLORING_LANGUAGES.join(", ")}`, `  Remote from ${PROFILE.address.country}`, ""],
     stack: [
       "",
       ...SKILL_GROUPS.flatMap(({ key, label }) => {
