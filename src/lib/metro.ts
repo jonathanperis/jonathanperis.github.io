@@ -22,7 +22,7 @@ export type Line = {
 export const LINES: Record<LineId, Line> = {
   1: { id: 1, name: "Career", kind: "every role since 2008" },
   2: { id: 2, name: ".NET", kind: "backend", skills: "backend" },
-  3: { id: 3, name: "Azure", kind: "cloud / delivery", skills: "cloud" },
+  3: { id: 3, name: "Cloud", kind: "Azure & AWS / IaC", skills: "cloud" },
   4: { id: 4, name: "Architecture", kind: "architecture", skills: "architecture" },
   5: { id: 5, name: "Side Projects", kind: "pinned on GitHub" },
   6: { id: 6, name: "Languages", kind: "languages", skills: "languages" },
@@ -127,7 +127,7 @@ export const STATIONS: Station[] = [
     name: "T-Systems do Brasil",
     roles: [role("T-Systems do Brasil", "Dec 2019"), role("T-Systems do Brasil", "Sep 2018")],
     lines: [1, 2, 3],
-    caption: "2018 — 2021 · Azure joins",
+    caption: "2018 — 2021 · Cloud joins",
     map: { at: [654, 440], dir: "E", span: [-1, 1], label: { x: 644, y: 490 } },
   },
   {

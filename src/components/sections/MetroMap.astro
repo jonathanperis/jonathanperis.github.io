@@ -50,11 +50,12 @@ const routes: Array<{ line: LineId; d: string }> = [
   { line: 1, d: careerPath },
 ];
 
-// Skill stops along the Azure and Architecture lines come straight from data.ts.
+// Skill stops along the Cloud (Line 3) and Architecture (Line 4) tracks (kept to 4 vertical cloud ticks so spacing never collides).
 const ARCH_MAP_LABELS: Record<string, string> = {
   "Clean & Hexagonal Architecture": "Clean & Hexagonal",
 };
-const azureStops = SKILLS.cloud.filter((skill) => skill !== "Azure").map((name, i) => ({ name, y: 148 + i * 62 }));
+const CLOUD_MAP_STOPS = ["Azure & Bicep", "AWS & CDK", "Docker / K8s", "Azure DevOps"];
+const azureStops = CLOUD_MAP_STOPS.map((name, i) => ({ name, y: 148 + i * 62 }));
 const archStops = SKILLS.architecture.map((name, i) => ({
   name: ARCH_MAP_LABELS[name] ?? name,
   y: 92 + i * 31,
