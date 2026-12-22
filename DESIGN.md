@@ -113,7 +113,7 @@ Light line colors (4, 6, 7, 8) carry ink numerals for contrast. Dark signage sur
 
 - `favicon.svg` (`sizes="any"`, 571 B) renders the red Line 1 `JP` roundel on `#161616` using exact Overpass 800 `<path>` outlines (zero `<text>` elements) so glyph geometry never depends on system fonts.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-192.png` (90% safe zone), `icon-maskable-512.png` (90% safe zone), and `apple-touch-icon.png` (180×180) are lossless PNG exports matching the outlined SVG artwork.
-- `share-card.png` (1200×630 lossless PNG, ~65 KB) replaces the former JPEG park-portrait card with a vector Career Metro Map schematic on `#161616` (2px white top rule, five roundels with ink `4`, name, `#ffd94d` stack line, five lines converging into a `7+ YRS` interchange capsule with `ITANHAÉM` and `DERIVATIVE PATH` on Line 1, Line 1 divider, and the paper status strip with `#007e5e` square marker, domain, and availability). `/profile-image-sharing.jpeg` (1024×1024) remains in `public/` exclusively as the JSON-LD `Person.image`.
+- `share-card.png` (1200×630 lossless PNG) renders a vector Career Metro Map schematic on `#161616` (2px white top rule, five roundels with ink `4`, name, `Senior/Staff .NET · C# · Azure & AWS · SQL Server` stack line, five lines converging into a `10+ YRS` interchange capsule with `ITANHAÉM` and `DERIVATIVE PATH` on Line 1, Line 1 divider, and the paper status strip with `#007e5e` square marker, domain, and `Remote · Brazil (US Overlap) · US Fintech & Architecture`). `/profile-image-sharing.jpeg` (1024×1024) remains in `public/` exclusively as the JSON-LD `Person.image`.
 
 ## Interaction rules
 

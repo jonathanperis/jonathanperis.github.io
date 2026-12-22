@@ -44,10 +44,10 @@ export const PROFILE = {
 };
 
 export const AVAILABILITY = {
-  short: "Remote .NET & Azure engineering · Brazil to US",
+  short: "Remote .NET, Azure & AWS engineering · Brazil to US",
   full: "Remote from Brazil (UTC−3, US timezone overlap) · 5+ yrs delivering with US teams · English C1",
   consulting:
-    "Senior/Staff backend and full-stack engineering in .NET, C#, SQL Server, and Microsoft Azure — plus select backend architecture engagements in FinTech and enterprise environments.",
+    "Senior/Staff backend and full-stack engineering in .NET, C#, SQL Server, Microsoft Azure, and AWS — plus select backend architecture engagements in FinTech and enterprise environments.",
 };
 
 /** Spoken languages as BCP 47 codes (Portuguese native, English for daily work with US teams). */
@@ -95,7 +95,7 @@ export const RECRUITER_SNAPSHOT = [
   {
     line: 4 as const,
     kicker: "Architecture & AI",
-    title: "CQRS, Azure & AI Workflows",
+    title: "CQRS, Cloud & AI Workflows",
     detail: "Microservices, DDD, Clean Architecture · Claude Code, OpenAI Codex, Copilot",
   },
 ];
@@ -135,12 +135,12 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       "Live illustrated isometric map of Itanhaém (2,332 stitched & photo-audited tiles on R2) paired with an Axum/Tokio binary WebSocket server streaming live aircraft, ships (AIS), weather, satellite cloud shadows, and tides.",
   },
   {
-    name: "Solar System Simulator",
-    stack: "C11 · raylib · WebAssembly",
-    href: "https://jonathanperis.dev/solar-system-simulator/",
-    displayUrl: "jonathanperis.dev/solar-system-simulator",
+    name: "blazor-mudblazor-starter",
+    stack: ".NET 10 · Blazor Server · MudBlazor · EF Core · SQLite · Docker",
+    href: "https://jonathanperis.dev/blazor-mudblazor-starter/",
+    displayUrl: "jonathanperis.dev/blazor-mudblazor-starter",
     description:
-      "Physics-first orbital mechanics laboratory with Velocity-Verlet and 4th-order Yoshida-4 symplectic integrators, 478 celestial bodies across 24 interactive scenes/lessons, and a raylib-free headless CLI with SI-unit CSV diagnostics.",
+      "Local-first .NET 10 Blazor Server and MudBlazor reference starter covering state management, forms, REST APIs, EF Core/SQLite persistence, authentication, localization, CSV workflows, and Docker deployment.",
   },
   {
     name: "super-mango-editor",
@@ -160,7 +160,7 @@ export type FlagshipProject = {
   /** Recruiter-friendly 1-line "why it matters" proof statement. */
   why: string;
   badges: string[];
-  repoUrl: string;
+  repoUrl?: string;
   liveUrl?: string;
   demoUrl?: string;
   lang: string;
@@ -198,7 +198,6 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     subtitle: "Real-Time Geospatial & Telemetry Platform",
     why: "Full-stack binary WebSocket streaming engine (Axum/Tokio + FlatBuffers + Cloudflare R2) serving live aircraft, AIS ships, weather, and 2,332 isometric tiles in Rust/Bevy WASM.",
     badges: ["Rust", "Axum", "Bevy WASM", "FlatBuffers", "Cloudflare R2"],
-    repoUrl: "https://github.com/jonathanperis/itaverso",
     liveUrl: "https://jonathanperis.dev/itaverso/",
     lang: "Rust",
     langColor: "#dea584",
@@ -219,7 +218,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     slug: "jonlib",
     name: "jonlib",
     subtitle: "Graphics & Math Library in Bend 2",
-    why: "Cross-paradigm systems exploration implementing raylib 6.0-parity graphics and math primitives in the massively parallel functional language Bend 2.",
+    why: "Cross-paradigm systems exploration implementing raylib 6.2-parity graphics and math primitives in the massively parallel functional language Bend 2.",
     badges: ["Bend 2", "Parallel Functional", "Graphics & Math"],
     repoUrl: "https://github.com/jonathanperis/jonlib",
     lang: "Bend 2",
@@ -265,7 +264,9 @@ export const SKILLS = {
     "ASP.NET Core",
     "ASP.NET MVC",
     "Entity Framework / EF Core",
+    "Dapper",
     "REST APIs",
+    "gRPC",
     "WCF",
     "Blazor",
     "MAUI",
@@ -278,8 +279,8 @@ export const SKILLS = {
     "Event-Driven Systems",
     "SAGA Pattern",
   ],
-  cloud: ["Azure", "AWS & CDK", "Azure Bicep", "Docker / K8s", "Azure DevOps"],
-  databases: ["SQL Server", "PostgreSQL", "RabbitMQ"],
+  cloud: ["Microsoft Azure", "AWS (SNS, SQS, RDS, CDK)", "Azure Bicep", "Docker / K8s", "Azure DevOps"],
+  databases: ["SQL Server", "PostgreSQL", "RabbitMQ", "OpenTelemetry"],
   frontend: ["Angular", "TypeScript", "Blazor", "JavaScript"],
   ai: ["Claude Code", "OpenAI Codex", "GitHub Copilot", "MCP"],
 };
