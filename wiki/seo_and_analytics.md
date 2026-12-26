@@ -10,7 +10,7 @@
 - `ProfilePage` on `/` (main entity: the person, primary image: the share card) or `WebPage` plus `BreadcrumbList` (Home > Resume) on `/resume/`
 - `Person` (`/#person`):
   - name, `givenName`, `familyName`, handle as `alternateName`, `jobTitle` from `PROFILE`, and the LinkedIn headline as `description`
-  - the square illustrated portrait (`/profile-image-sharing.jpeg`, 1024x1024) as `image`, `url` from the configured `Astro.site`, and email from `PROFILE`
+  - the square portrait (`/profile-image-sharing.jpeg`, 1024x1024) as `image`, `url` from the configured `Astro.site`, and email from `PROFILE`
   - social links (`SOCIALS`) as `sameAs`
   - `PostalAddress` from `PROFILE.address`
   - `worksFor` from `CURRENT_ROLE` (the `EXPERIENCES` entry whose period ends with `Present`), omitted if none exists

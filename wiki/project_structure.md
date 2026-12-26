@@ -45,7 +45,7 @@ jonathanperis.github.io/
 │   ├── robots.txt                   # Advertises generated sitemap-index.xml + project sitemaps
 │   ├── sitemap.xml                  # Compatibility index pointing to generated sitemap-0.xml
 │   ├── share-card.png               # 1200x630 lossless vector metro schematic OG / Twitter share card
-│   ├── profile-image-sharing.jpeg   # 1024x1024 illustrated portrait for JSON-LD Person.image
+│   ├── profile-image-sharing.jpeg   # 1024x1024 portrait for JSON-LD Person.image
 │   ├── favicon.svg                  # SVG favicon (Overpass 800 "JP" <path> outlines on red Line 1 roundel)
 │   ├── apple-touch-icon.png         # Lossless 180x180 iOS icon
 │   ├── icon-192.png / icon-512.png  # Lossless manifest PNG icons (purpose: any)
