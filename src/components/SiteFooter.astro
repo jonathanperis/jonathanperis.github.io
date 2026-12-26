@@ -84,6 +84,9 @@ const konami = ["↑", "↑", "↓", "↓", "←", "→", "←", "→", "B", "A"
   .footer-end a:hover {
     border-color: var(--color-ink);
   }
+  .footer-end [data-analytics-settings][hidden] + .dsep {
+    display: none;
+  }
   @media (max-width: 640px) {
     .site-footer {
       flex-direction: column;
