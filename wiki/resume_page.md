@@ -21,7 +21,7 @@ The `/resume/` route renders a **print-optimized resume** from shared portfolio 
 | Summary & Highlights | `PROFILE.summary` (with `${YEARS_OF_EXPERIENCE} years of experience` in bold) + 3-column `RESUME_HIGHLIGHTS` executive strip |
 | Technical Skills | Label/value grid from `SKILLS` and `EXPLORING_LANGUAGES` (C11, Rust, Go, Python), plus Azure, SQL Server, and AI-assisted tooling details |
 | Experience | Primary roles (`EXPERIENCES.slice(0, 6)`) with red-dot bullets and mono `Stack` line, followed by a compact `Earlier Engineering & IT Experience (Aug 2011 — Sep 2018)` timeline (`EXPERIENCES.slice(6, 10)`) |
-| Selected Projects | `FEATURED_PROJECTS[]`: Solar System Simulator, Itaverso, csharpc, cpnucleo, and super-mango-editor with live `jonathanperis.dev` links |
+| Selected Projects | `FEATURED_PROJECTS[]`: csharpc, cpnucleo, fletch, Itaverso, and blazor-mudblazor-starter with live `jonathanperis.dev` links |
 | Education & Languages | `EDUCATION` alongside `LANGUAGES_SPOKEN` (Portuguese native, English C1) |
 
 ## Print Styling
