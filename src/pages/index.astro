@@ -12,6 +12,7 @@ import Connections from '../components/sections/Connections.astro';
 import MetroMap from '../components/sections/MetroMap.astro';
 import ServiceNotes from '../components/sections/ServiceNotes.astro';
 import CustomerInfo from '../components/sections/CustomerInfo.astro';
+import Support from '../components/sections/Support.astro';
 import { fetchRepos } from '../lib/github';
 
 const projects = await fetchRepos();
@@ -30,6 +31,7 @@ const projects = await fetchRepos();
     <MetroMap projects={projects} />
     <ServiceNotes />
     <CustomerInfo />
+    <Support />
   </main>
 
   <SiteFooter />
