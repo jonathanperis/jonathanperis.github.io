@@ -209,6 +209,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     subtitle: "Real-Time Geospatial & Telemetry Platform",
     why: "Full-stack binary WebSocket streaming engine (Axum/Tokio + FlatBuffers + Cloudflare R2) serving live aircraft, AIS ships, weather, and 2,332 isometric tiles in Rust/Bevy WASM.",
     badges: ["Rust", "Axum", "Bevy WASM", "FlatBuffers", "Cloudflare R2"],
+    repoUrl: "https://github.com/jonathanperis/itaverso",
     liveUrl: "https://jonathanperis.dev/itaverso/",
     lang: "Rust",
     langColor: "#dea584",
