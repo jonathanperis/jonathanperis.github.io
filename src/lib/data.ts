@@ -112,19 +112,27 @@ export type FeaturedProject = {
 export const FEATURED_PROJECTS: FeaturedProject[] = [
   {
     name: "csharpc",
-    stack: "C# · Roslyn · LLVM 18 · Native AOT",
+    stack: "C# · Roslyn · LLVM 20 · .NET 11 · PublishAot",
     href: "https://jonathanperis.dev/csharpc/",
     displayUrl: "jonathanperis.dev/csharpc",
     description:
-      "C# front-end for LLVM lowering Roslyn’s CFG to LLVM IR with a custom GC runtime, C# corelib, and DWARF debug info; passes 100% of a 195-program conformance corpus against dotnet run, with binaries 8–120× smaller than NativeAOT.",
+      "C# front-end for LLVM 20 (.NET 11 / C# 14), standalone or drop-in PublishAot (Csharpc.Sdk NuGet): 28 KiB ELF (47× smaller than NativeAOT), 2.8 ms cold start, 24/24 CI wins vs JIT, 97.6% TechEmpower ASP.NET Core, 247/249 MS compat + 125/125 upstream parity tests.",
   },
   {
     name: "cpnucleo",
-    stack: ".NET 10 · REST & gRPC · EF Core · Dapper · OIDC · OpenTelemetry",
+    stack: ".NET 11 · REST & gRPC · EF Core · Dapper · OIDC · OpenTelemetry",
     href: "https://jonathanperis.dev/cpnucleo/",
     displayUrl: "jonathanperis.dev/cpnucleo",
     description:
-      "Full-stack .NET 10 architecture lab comparing FastEndpoints REST & gRPC, EF Core & Dapper on PostgreSQL, an OIDC PKCE identity provider (JWKS, Argon2id, token rotation), Astro/TypeScript UI, SSE updates, and OpenTelemetry.",
+      "Full-stack .NET 11 architecture lab comparing FastEndpoints REST & gRPC, EF Core & Dapper on PostgreSQL, an OIDC PKCE identity provider (JWKS, Argon2id, token rotation), Astro/TypeScript UI, SSE updates, and OpenTelemetry.",
+  },
+  {
+    name: "fletch",
+    stack: "Blood · Wasm32 WebGPU/WebGL2 · Metal · Vulkan · D3D11",
+    href: "https://jonathanperis.dev/fletch/",
+    displayUrl: "jonathanperis.dev/fletch",
+    description:
+      "Native 2D/3D game and graphics engine in Blood 0.0.22 (v0.1.0-beta.2): zero-FFI pure core across 7 backends including zero-import Wasm32 WebGPU/WebGL2, backed by 59 statically loop-proved zero-bounds-check kernels.",
   },
   {
     name: "Itaverso",
@@ -136,19 +144,11 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
   },
   {
     name: "blazor-mudblazor-starter",
-    stack: ".NET 10 · Blazor Server · MudBlazor · EF Core · SQLite · Docker",
+    stack: ".NET 10 · Blazor Server & WASM · MudBlazor 9 · SQLite · Docker",
     href: "https://jonathanperis.dev/blazor-mudblazor-starter/",
     displayUrl: "jonathanperis.dev/blazor-mudblazor-starter",
     description:
-      "Local-first .NET 10 Blazor Server and MudBlazor reference starter covering state management, forms, REST APIs, EF Core/SQLite persistence, authentication, localization, CSV workflows, and Docker deployment.",
-  },
-  {
-    name: "super-mango-editor",
-    stack: "C11 · raylib · Emscripten/WebAssembly · TOML",
-    href: "https://jonathanperis.dev/super-mango-editor/",
-    displayUrl: "jonathanperis.dev/super-mango-editor",
-    description:
-      "C11/raylib side-scrolling platformer and visual TOML level editor compiled to native desktop and browser WebAssembly, featuring a freeze/step/replay debug inspector, 8-lab learning track, and headless automated test, benchmark, and level-validation harness.",
+      "Dual-host .NET 10 Blazor Server and offline-capable Blazor WebAssembly sandbox with MudBlazor 9 component gallery covering state, forms, REST APIs, EF Core/SQLite, auth, localization, CSV workflows, and Docker.",
   },
 ];
 
@@ -172,9 +172,9 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   {
     slug: "csharpc",
     name: "csharpc",
-    subtitle: "C# → LLVM 18 Native Compiler",
-    why: "Proves deep C#/.NET runtime & compiler internals — lowers Roslyn CFG to LLVM IR with a custom GC, passing 100% of a 195-program suite at 8–120× smaller binaries than NativeAOT.",
-    badges: ["C#", "Roslyn", "LLVM 18", "Native AOT", "Custom GC"],
+    subtitle: "C# → LLVM 20 Native Compiler (.NET 11)",
+    why: "Standalone or drop-in PublishAot (Csharpc.Sdk NuGet): 28 KiB Hello World ELF (47× smaller than NativeAOT), 2.8 ms cold start, 24/24 CI wins vs JIT, 97.6% TechEmpower ASP.NET Core, 247/249 MS compat + 125/125 upstream parity tests.",
+    badges: ["C# 14", "Roslyn", "LLVM 20", ".NET 11", "PublishAot"],
     repoUrl: "https://github.com/jonathanperis/csharpc",
     liveUrl: "https://jonathanperis.dev/csharpc/",
     lang: "C#",
@@ -183,14 +183,25 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   {
     slug: "cpnucleo",
     name: "cpnucleo",
-    subtitle: ".NET 10 Full-Stack Architecture Lab",
-    why: "Production-style .NET 10 architecture reference comparing FastEndpoints REST vs. gRPC, EF Core vs. Dapper on PostgreSQL, OIDC PKCE identity, and OpenTelemetry.",
-    badges: [".NET 10", "C#", "REST & gRPC", "EF Core", "Dapper", "PostgreSQL", "OpenTelemetry"],
+    subtitle: ".NET 11 Full-Stack Architecture Lab",
+    why: "Production-style .NET 11 architecture reference comparing FastEndpoints REST vs. gRPC, EF Core vs. Dapper on PostgreSQL, OIDC PKCE identity, Astro/TypeScript UI, SSE, and OpenTelemetry.",
+    badges: [".NET 11", "C#", "REST & gRPC", "EF Core", "Dapper", "PostgreSQL", "OpenTelemetry"],
     repoUrl: "https://github.com/jonathanperis/cpnucleo",
     liveUrl: "https://jonathanperis.dev/cpnucleo/",
     demoUrl: "https://app-cpnucleo.jonathanperis.dev/",
     lang: "C#",
     langColor: "#7355dd",
+  },
+  {
+    slug: "fletch",
+    name: "fletch",
+    subtitle: "Native 2D/3D Engine in Blood",
+    why: "Ground-up Blood 0.0.22 graphics, physics, and audio engine (v0.1.0-beta.2) with a zero-FFI pure core across 7 backends (incl. Metal, Vulkan, D3D11, zero-import Wasm32 WebGPU/WebGL2) and 59 statically loop-proved zero-bounds-check kernels.",
+    badges: ["Blood", "Wasm32", "WebGPU", "Metal / Vulkan", "59 Proved Kernels"],
+    repoUrl: "https://github.com/jonathanperis/fletch",
+    liveUrl: "https://jonathanperis.dev/fletch/",
+    lang: "Blood",
+    langColor: "#b81d24",
   },
   {
     slug: "itaverso",
@@ -205,9 +216,9 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   {
     slug: "blazor-mudblazor-starter",
     name: "blazor-mudblazor-starter",
-    subtitle: ".NET 10 Blazor & MudBlazor Reference",
-    why: "Practical .NET 10 Blazor Server & MudBlazor architecture starter covering authentication, REST APIs, state management, localization, SQLite, and Docker deployment.",
-    badges: [".NET 10", "C#", "Blazor", "MudBlazor", "SQLite", "Docker"],
+    subtitle: ".NET 10 Blazor & MudBlazor 9 Reference",
+    why: "Dual-host .NET 10 Blazor Server and offline-capable Blazor WebAssembly sandbox with MudBlazor 9 component gallery covering authentication, REST APIs, state management, localization, SQLite, and Docker deployment.",
+    badges: [".NET 10", "C#", "Blazor WASM", "MudBlazor 9", "SQLite", "Docker"],
     repoUrl: "https://github.com/jonathanperis/blazor-mudblazor-starter",
     liveUrl: "https://jonathanperis.dev/blazor-mudblazor-starter/",
     demoUrl: "https://jonathanperis.dev/blazor-mudblazor-starter/demo/",
@@ -215,25 +226,15 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     langColor: "#7355dd",
   },
   {
-    slug: "jonlib",
-    name: "jonlib",
-    subtitle: "Graphics & Math Library in Bend 2",
-    why: "Cross-paradigm systems exploration implementing raylib 6.2-parity graphics and math primitives in the massively parallel functional language Bend 2.",
-    badges: ["Bend 2", "Parallel Functional", "Graphics & Math"],
-    repoUrl: "https://github.com/jonathanperis/jonlib",
-    lang: "Bend 2",
-    langColor: "#3572A5",
-  },
-  {
-    slug: "solar-system-simulator",
-    name: "solar-system-simulator",
-    subtitle: "Physics-First Orbital Mechanics Lab",
-    why: "High-precision C11 numerical simulation (Yoshida-4 & Velocity-Verlet symplectic integrators across 478 celestial bodies) compiled to native CLI and browser WebAssembly.",
-    badges: ["C11", "raylib", "WebAssembly", "Symplectic Physics"],
-    repoUrl: "https://github.com/jonathanperis/solar-system-simulator",
-    liveUrl: "https://jonathanperis.dev/solar-system-simulator/",
-    lang: "C",
-    langColor: "#555555",
+    slug: "super-mango-whimsy",
+    name: "super-mango-whimsy",
+    subtitle: "3D Clay Diorama Platformer",
+    why: "Playable 5-phase miniature clay diorama platformer built with Three.js WebGL2, pure-TypeScript 2.5D physics, Draco-compressed Blender 5.3 GLBs, PBR textures, and Bun.",
+    badges: ["Three.js", "WebGL2", "TypeScript", "Blender 5.3", "Bun"],
+    repoUrl: "https://github.com/jonathanperis/super-mango-whimsy",
+    liveUrl: "https://jonathanperis.dev/super-mango-whimsy/",
+    lang: "TypeScript",
+    langColor: "#3178c6",
   },
 ];
 
@@ -253,13 +254,13 @@ export const ENGINEERING_PRINCIPLES = [
 ];
 
 /** Systems & personal-project languages outside the primary C# / .NET stack. */
-export const EXPLORING_LANGUAGES = ["C11", "Rust", "Go", "Python"];
+export const EXPLORING_LANGUAGES = ["Blood", "C11", "Rust", "Go", "Python"];
 
 /** Production skills grouped for shared metadata, terminal, and map stops. Angular/Blazor are professional; React is side projects only. */
 export const SKILLS = {
   languages: ["C#", "SQL", "TypeScript", "JavaScript"],
   backend: [
-    ".NET 8 / .NET Core+",
+    ".NET 8 / 10 / 11 (C# 14)",
     ".NET Framework",
     "ASP.NET Core",
     "ASP.NET MVC",
@@ -305,7 +306,7 @@ export const SKILLS_MATRIX: SkillMatrixGroup[] = [
     level: "Primary · 10+ yrs",
     items: [
       "C#",
-      ".NET 8 / .NET Core",
+      ".NET 8 / 10 / 11 (C# 14)",
       ".NET Framework",
       "ASP.NET Core",
       "ASP.NET MVC",
@@ -384,7 +385,7 @@ export const SKILLS_MATRIX: SkillMatrixGroup[] = [
     line: 6,
     title: "Systems & Exploring",
     level: "Compilers & OSS",
-    items: ["C11", "LLVM 18 / Roslyn", "Rust (Bevy, Axum, WASM)", "Go", "Python", "WebAssembly"],
+    items: ["Blood", "C11", "LLVM 20 / Roslyn", "Rust (Bevy, Axum, WASM)", "Three.js / WebGL2", "Go", "Python", "WebAssembly"],
     exploring: true,
   },
 ];
@@ -614,4 +615,5 @@ export const SOCIALS = [
   { label: "Instagram", handle: "@jperis.silva", href: "https://www.instagram.com/jperis.silva", icon: "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z", vb: "0 0 24 24" },
   { label: "Bluesky", handle: "jonathanperis.dev", href: "https://bsky.app/profile/jonathanperis.dev", icon: "M123.121 33.6637C188.241 82.5526 258.281 181.681 284 234.873C309.719 181.681 379.759 82.5526 444.879 33.6637C491.866-1.61183 568-28.9064 568 72.4712C568 94.5121 556.786 245.393 550.386 268.08C531.07 342.419 462.619 366.009 400.666 354.322C290.091 333.725 256.077 430.817 284 479.373C322.452 544.032 472.537 374.18 549.136 232.822C555.795 220.355 568 232.822 568 232.822V394.97C568 432.129 536.992 462.336 500.478 465.197C430.618 470.641 365.084 434.503 325.471 395.19C305.094 374.984 294.267 362.636 284 356.357C273.733 362.636 262.906 374.984 242.529 395.19C202.916 434.503 137.382 470.641 67.5218 465.197C31.0077 462.336 0 432.129 0 394.97V232.822C0 232.822 12.2046 220.355 18.8639 232.822C95.4628 374.18 245.548 544.032 284 479.373C311.923 430.817 277.909 333.725 167.334 354.322C105.381 366.009 36.9296 342.419 17.6139 268.08C11.2139 245.393 0 94.5121 0 72.4712C0-28.9064 76.1341-1.61183 123.121 33.6637Z", vb: "0 0 568 501" },
   { label: "Workana", handle: "Freelancer profile", href: "https://www.workana.com/freelancer/ce6f665020db70278890e8b1a2136812", icon: "M20 6H4a2 2 0 00-2 2v8a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2zm-8 10a4 4 0 110-8 4 4 0 010 8z", vb: "0 0 24 24" },
+  { label: "Buy Me a Coffee", handle: "buymeacoffee.com/jonathanperis", href: "https://buymeacoffee.com/jonathanperis", icon: "M4 5h12v7a5 5 0 01-5 5H9a5 5 0 01-5-5V5zm12 2h2a3 3 0 010 6h-2V7zm-1 12H5a1 1 0 000 2h10a1 1 0 100-2z", vb: "0 0 24 24" },
 ];
