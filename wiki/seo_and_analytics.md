@@ -77,12 +77,12 @@ Project sites under `/<repo>/` can't publish a root robots.txt of their own, so 
 
 ## Google Analytics 4
 
-`src/components/Analytics.astro` loads GA4 conditionally:
+`src/components/Analytics.astro` loads GA4 conditionally with Google Consent Mode v2:
 
-- Activates only when `PUBLIC_GA_ID` is set.
+- Activates only when `PUBLIC_GA_ID` is a valid GA4 measurement ID.
 - The workflows inject `PUBLIC_GA_ID` from the repository secret of the same name.
-- Emits the standard async `https://www.googletagmanager.com/gtag/js?id=...` loader and inline `gtag('config', GA_ID)` initialization.
-- Always includes a delegated `click` listener (inlined script): the closest element with `data-track-event` sends `gtag('event', <data-track-event>, { label: <data-track-label> })`, only when `window.gtag` exists. To track a new link or button, add those two attributes; no per-component handler is needed.
+- Defaults all consent flags to `denied`, shows an opt-in banner (`Accept` / `Decline`), stores the choice under the shared `jonathanperis.analytics-consent` `localStorage` key, and requests `https://www.googletagmanager.com/gtag/js?id=...` only after the visitor accepts. A footer "Analytics settings" button reopens the banner.
+- Always includes a delegated `click` listener (inlined script): the closest element with `data-track-event` sends `gtag('event', <data-track-event>, { label: <data-track-label> })`, only when `window.gtag` exists (after consent). To track a new link or button, add those two attributes; no per-component handler is needed.
 
 ### Implemented custom events
 
