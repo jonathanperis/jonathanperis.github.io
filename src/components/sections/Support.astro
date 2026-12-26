@@ -1,0 +1,330 @@
+---
+import SectionHead from "../SectionHead.astro";
+
+const BMC_URL = "https://buymeacoffee.com/jonathanperis";
+const PIX_KEY = "19362f78-50ac-49fc-ad02-a67527d15e5a";
+---
+
+<section id="support" class="page-section" aria-labelledby="support-heading">
+  <SectionHead
+    id="support-heading"
+    title="Support Open Source"
+    note="Optional tips · Buy Me a Coffee & Pix"
+  >
+    <span slot="symbol" class="support-sym" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 8h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8z" />
+        <path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17" />
+        <path d="M8.5 3.5c0 1.2 1 1.3 1 2.5M12 3.5c0 1.2 1 1.3 1 2.5" />
+        <path d="M4 21h14" />
+      </svg>
+    </span>
+  </SectionHead>
+
+  <div class="support-frame">
+    <div class="support-board">
+      <p class="k"><i aria-hidden="true"></i>Independent open source</p>
+      <h3>Keep the labs free and ad-free.</h3>
+      <p class="support-copy">
+        All open-source compilers, engines, labs, and reference books across jonathanperis.dev are free and ad-free. If my work saved you time or taught you something, you can support ongoing development.
+      </p>
+      <div class="support-actions">
+        <a
+          id="support-bmc"
+          class="btn btn-bmc"
+          href={BMC_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track-event="support_click"
+          data-track-label="buymeacoffee"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 8h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8z" />
+            <path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17" />
+            <path d="M8.5 3.5c0 1.2 1 1.3 1 2.5M12 3.5c0 1.2 1 1.3 1 2.5" />
+            <path d="M4 21h14" />
+          </svg>
+          <span>Buy Me a Coffee</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="support-note">Starring a repo or sharing a project helps just as much.</p>
+    </div>
+
+    <div class="support-pix-col">
+      <p class="chan-head" id="home-support-pix-label">Pix · random key (Brazil)</p>
+      <div class="support-pix-body" role="group" aria-labelledby="home-support-pix-label">
+        <div class="support-pix-well">
+          <code id="pix-key" class="pix-key" data-pix-key translate="no">{PIX_KEY}</code>
+        </div>
+        <div class="support-pix-actions">
+          <button
+            id="pix-copy"
+            type="button"
+            class="btn btn-ghost"
+            data-pix-copy
+            data-track-event="support_click"
+            data-track-label="pix_copy"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" />
+              <path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9" />
+            </svg>
+            <span>Copy Pix key</span>
+          </button>
+          <span class="pix-status" data-pix-status aria-live="polite"></span>
+        </div>
+        <p class="support-pix-hint">Instant transfer inside Brazil with no third-party payment widget or tracking script.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const copyText = async (value: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(value);
+        return true;
+      }
+    } catch {
+      // fall through to execCommand fallback
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = value;
+      ta.setAttribute("readonly", "");
+      ta.setAttribute("aria-hidden", "true");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, value.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const selectKey = (el: HTMLElement | null) => {
+    const sel = window.getSelection?.();
+    if (!el || !sel) return;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  };
+
+  document.querySelectorAll<HTMLButtonElement>("[data-pix-copy]").forEach((btn) => {
+    if (btn.dataset.pixBound === "1") return;
+    btn.dataset.pixBound = "1";
+    const label = btn.querySelector("span");
+    const group = btn.closest("[role='group']");
+    const keyEl = group?.querySelector<HTMLElement>("[data-pix-key]") ?? null;
+    const statusEl = group?.querySelector<HTMLElement>("[data-pix-status]") ?? null;
+    let timer = 0;
+
+    btn.addEventListener("click", async () => {
+      const value = (keyEl?.textContent ?? "").trim();
+      if (!value) return;
+      const ok = await copyText(value);
+      selectKey(keyEl);
+      if (ok) {
+        btn.classList.add("is-done");
+        if (label) label.textContent = "Copied";
+        if (statusEl) statusEl.textContent = "Pix key copied";
+      } else if (statusEl) {
+        statusEl.textContent = "Key selected — press Ctrl/Cmd + C";
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.classList.remove("is-done");
+        if (label) label.textContent = "Copy Pix key";
+        if (statusEl) statusEl.textContent = "";
+      }, 2000);
+    });
+  });
+</script>
+
+<style>
+  .support-sym {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    color: var(--color-sign);
+  }
+  .support-frame {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    border: 3px solid var(--color-ink);
+    border-top: 0;
+  }
+  .support-board {
+    display: flex;
+    flex-direction: column;
+    padding: 28px 34px;
+    border-right: 3px solid var(--color-ink);
+    background: var(--color-card);
+  }
+  .k {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .k i {
+    display: block;
+    width: 12px;
+    height: 12px;
+    background: var(--color-line-5);
+  }
+  h3 {
+    margin-top: 14px;
+    font-size: clamp(24px, 2.3vw, 32px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .support-copy {
+    max-width: 54ch;
+    margin-top: 12px;
+    color: var(--color-ink-soft);
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  .support-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .support-note {
+    margin-top: auto;
+    padding-top: 16px;
+    color: var(--color-grey);
+    font-size: 13.5px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 18px 9px;
+    border: 2px solid var(--color-ink);
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-bmc {
+    border-color: var(--color-line-1);
+    background: var(--color-line-1);
+    color: #fff;
+  }
+  .btn-bmc:hover {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-ghost {
+    border-color: var(--color-ink);
+    background: var(--color-card);
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-ghost.is-done {
+    border-color: var(--color-line-5);
+    background: var(--color-line-5);
+    color: #fff;
+  }
+  .support-pix-col {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-paper);
+  }
+  .chan-head {
+    padding: 10px 26px 8px;
+    border-bottom: 1px solid var(--color-hair);
+    background: var(--color-paper-tint);
+    color: var(--color-grey);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .support-pix-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px 26px;
+  }
+  .support-pix-well {
+    padding: 14px 16px;
+    border: 1.5px solid var(--color-hair);
+    background: var(--color-card);
+  }
+  .pix-key {
+    display: block;
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    user-select: all;
+    -webkit-user-select: all;
+    cursor: text;
+  }
+  .support-pix-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .pix-status {
+    color: var(--color-line-5);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .pix-status:empty {
+    display: none;
+  }
+  .support-pix-hint {
+    color: var(--color-grey);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  @media (max-width: 900px) {
+    .support-frame {
+      grid-template-columns: 1fr;
+    }
+    .support-board {
+      padding: 24px 20px;
+      border-right: 0;
+      border-bottom: 3px solid var(--color-ink);
+    }
+    .chan-head {
+      padding: 10px 18px 8px;
+    }
+    .support-pix-body {
+      padding: 20px 18px;
+    }
+  }
+</style>
