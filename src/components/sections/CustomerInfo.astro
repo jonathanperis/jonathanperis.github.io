@@ -341,7 +341,12 @@ const secondaryChannels: ContactChannel[] = SOCIALS
   .elsewhere li:nth-child(2n) {
     border-right: 0;
   }
-  .elsewhere li:nth-last-child(-n + 2) {
+  .elsewhere li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
+  .elsewhere li:nth-last-child(1),
+  .elsewhere li:nth-last-child(2):nth-child(odd) {
     border-bottom: 0;
   }
   .elsewhere li a {
@@ -410,6 +415,9 @@ const secondaryChannels: ContactChannel[] = SOCIALS
     }
     .elsewhere li {
       border-right: 0;
+      border-bottom: 1px solid var(--color-hair);
+    }
+    .elsewhere li:nth-last-child(2):nth-child(odd) {
       border-bottom: 1px solid var(--color-hair);
     }
     .elsewhere li:last-child {
