@@ -2,7 +2,7 @@
 
 > Personal developer portfolio built with Astro — a career drawn as a transit map, build-time GitHub projects, print-optimized resume
 
-[![Build Check](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/build-check.yml/badge.svg)](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/build-check.yml) [![Main Release](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/main-release.yml/badge.svg)](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/main-release.yml) [![CodeQL](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/codeql.yml/badge.svg)](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/codeql.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Build Check](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/build-check.yml/badge.svg)](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/build-check.yml) [![Main Release](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/main-release.yml/badge.svg)](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/main-release.yml) [![CodeQL](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/codeql.yml/badge.svg)](https://github.com/jonathanperis/jonathanperis.github.io/actions/workflows/codeql.yml)
 
 **[Live site →](https://jonathanperis.dev/)** | **[Documentation →](wiki/index.md)** | **[Agent guide →](AGENTS.md)**
 
@@ -102,4 +102,4 @@ The manifest supplies app metadata and icons; offline behavior is not implemente
 
 ## License
 
-Site source code, components, and tooling: MIT — see [LICENSE](LICENSE). Personal content, biography, CV (`public/cv_jonathan_peris.pdf`), photographs, and social share cards: **All rights reserved** — see [CONTENT-LICENSE.md](CONTENT-LICENSE.md).
+**All rights reserved** for site source code, personal biography, CV (`public/cv_jonathan_peris.pdf`), photographs, and social share cards — see [LICENSE](LICENSE).
